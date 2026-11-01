@@ -77,7 +77,7 @@ export default function PuzzlePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Mobile UI state
+
   const [bottomDrawerOpen, setBottomDrawerOpen] = useState(false);
   const [themesSectionExpanded, setThemesSectionExpanded] = useState(false);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
@@ -86,18 +86,18 @@ export default function PuzzlePage() {
     "success" | "error" | "info"
   >("info");
 
-  // Theme selection state
+
   const [themeDialogOpen, setThemeDialogOpen] = useState(false);
   const [selectedThemes, setSelectedThemes] = useState<string[]>([]);
   const [quickTheme, setQuickTheme] = useState<string>("");
 
-  // Game state
+
   const [game, setGame] = useState(new Chess());
   const [fen, setFen] = useState("");
   const [selectedSquare, setSelectedSquare] = useState<string | null>(null);
   const [legalMoves, setLegalMoves] = useState<string[]>([]);
 
-  // Puzzle solving state
+
   const [solutionMoves, setSolutionMoves] = useState<string[]>([]);
   const [sanSolutionMoves, setSanSolutionMoves] = useState<string[]>([]);
   const [currentSolutionIndex, setCurrentSolutionIndex] = useState(0);
@@ -111,14 +111,11 @@ export default function PuzzlePage() {
     1500,
   );
 
-  // Solution viewing state
   const [showingSolution, setShowingSolution] = useState(false);
   const [solutionViewIndex, setSolutionViewIndex] = useState(0);
   const [solutionGameState, setSolutionGameState] = useState<Chess | null>(
     null,
   );
-
-  // rating (shared with Settings/scroll feed via the normalized SettingsContext value)
 
   const showSnackbar = (
     message: string,
@@ -263,7 +260,6 @@ export default function PuzzlePage() {
           solution: sanMoves,
         };
         setPuzzleQuery(newPuzzleQuery);
-        const queryString = createPuzzlePrompt(newPuzzleQuery);
         setPuzzleComplete(false);
         setPuzzleFailed(false);
         setPuzzleReseted(false);
@@ -290,7 +286,6 @@ export default function PuzzlePage() {
     if (puzzleViewMode === "classic") {
       fetchPuzzle([], userPuzzleRating, userPuzzleRating + 500);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [puzzleViewMode]);
 
   const {
@@ -477,7 +472,7 @@ export default function PuzzlePage() {
   );
 
   const handleSquareClick = useCallback(
-    ({ piece, square }: SquareHandlerArgs) => {
+    ({ square }: SquareHandlerArgs) => {
       if (puzzleComplete || puzzleFailed || showingSolution) return;
       if (selectedSquare === square) {
         setSelectedSquare(null);
@@ -485,7 +480,6 @@ export default function PuzzlePage() {
         return;
       }
       if (selectedSquare && legalMoves.includes(square)) {
-        // Create the args object matching PieceDropHandlerArgs
         const chessPiece = game.get(selectedSquare as Square);
         const args: PieceDropHandlerArgs = {
           piece: {
@@ -609,7 +603,6 @@ export default function PuzzlePage() {
         sx={{
           minHeight: "100vh",
           position: "relative",
-          // Desktop: no padding — the grid fills 100vh edge-to-edge like game/position pages
           pb: isMobile ? 10 : 0,
           px: isMobile ? 1 : 0,
           pt: isMobile ? 2 : 0,
@@ -619,9 +612,7 @@ export default function PuzzlePage() {
         }}
       >
         {isMobile ? (
-          /* Mobile Layout - Unchanged */
           <Stack spacing={2}>
-            {/* Header with Rating - Mobile Only */}
             {puzzleData && (
               <Card>
                 <CardContent sx={{ py: 1.5 }}>
@@ -656,7 +647,7 @@ export default function PuzzlePage() {
               </Card>
             )}
 
-            {/* Chessboard - Mobile */}
+   
             <Box sx={{ width: "100%" }}>
               <AiChessboardPanel
                 key={puzzleData?.lichessId}
@@ -687,11 +678,6 @@ export default function PuzzlePage() {
               />
             </Box>
 
-            {/* Quick Puzzle Controls - directly visible below the puzzle on
-                mobile so solving/navigating doesn't require opening the
-                drawer first. Advanced theme/rating filters remain in the
-                drawer (opened via the FAB) since they're changed far less
-                often than these controls. */}
             {puzzleData && (
               <Card>
                 <CardContent sx={{ py: 1.5 }}>
@@ -824,23 +810,19 @@ export default function PuzzlePage() {
             )}
           </Stack>
         ) : (
-          /* Desktop Layout — left panel + right board, matching position page */
           <Box sx={{
             display: "grid",
             gridTemplateColumns: "1fr 2fr",
             height: "100vh",
             overflow: "hidden",
           }}>
-            {/* LEFT: Puzzle controls panel */}
             <Box sx={{ borderRight: 1, borderColor: "divider", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-              {/* Header */}
               <Box sx={{ px: 1.5, py: 1, flexShrink: 0, borderBottom: 1, borderColor: "divider", bgcolor: "background.paper" }}>
                 <Typography variant="caption" sx={{ fontWeight: 700, letterSpacing: "0.06em", color: "text.secondary", fontSize: "11px" }}>
                   PUZZLE INFO
                 </Typography>
               </Box>
 
-              {/* Scrollable panel content */}
               <Box sx={{ flex: 1, overflowY: "auto", p: 1.5,
                 "&::-webkit-scrollbar": { width: "4px" },
                 "&::-webkit-scrollbar-thumb": { bgcolor: "divider", borderRadius: "2px" },
@@ -969,7 +951,6 @@ export default function PuzzlePage() {
                           </Card>
                         )}
 
-                        {/* Status messages — inline below theme selector */}
                         {puzzleComplete && (
                           <Alert severity="success" sx={{ py: 0.5 }}>
                             🎉 Puzzle Complete! {hintUsed ? "(Hint used)" : "Perfect solve!"}
@@ -991,7 +972,6 @@ export default function PuzzlePage() {
                           </Alert>
                         )}
 
-                        {/* Action buttons */}
                         {showingSolution ? (
                           <Stack spacing={1.5}>
                             <Stack direction="row" spacing={1.5}>
@@ -1018,7 +998,6 @@ export default function PuzzlePage() {
               </Box>
             </Box>
 
-            {/* CENTER: Chessboard */}
             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", borderRight: 1, borderColor: "divider" }}>
               <AiChessboardPanel
                 key={puzzleData?.lichessId}
@@ -1052,9 +1031,7 @@ export default function PuzzlePage() {
           </Box>
         )}
 
-        {/* Mobile FAB - opens theme/difficulty settings drawer. Solving
-            controls (hint/solution/reset/next) live inline below the
-            board, so this FAB is only needed for less-frequent settings. */}
+
         {isMobile && (
           <Fab
             color="primary"
@@ -1070,7 +1047,7 @@ export default function PuzzlePage() {
           </Fab>
         )}
 
-        {/* Mobile Bottom Drawer - theme/difficulty settings */}
+
         {isMobile && (
           <Drawer
             anchor="bottom"
@@ -1098,12 +1075,6 @@ export default function PuzzlePage() {
               </Stack>
 
               <Stack spacing={2}>
-                {/* Solving/navigation controls now live directly below the
-                    puzzle board (see mobile layout above) so they're
-                    reachable without opening this drawer. This drawer is
-                    for theme filters and difficulty settings. */}
-
-                {/* Theme Selection - Collapsible */}
                 <Card>
                   <CardContent sx={{ p: 2 }}>
                     <Stack
@@ -1182,7 +1153,7 @@ export default function PuzzlePage() {
                   </CardContent>
                 </Card>
 
-                {/* Active themes summary for this puzzle */}
+         
                 {puzzleData && puzzleData.themes.length > 0 && (
                   <Alert severity="info" sx={{ fontSize: "0.875rem" }}>
                     Themes: {puzzleData.themes.slice(0, 3).join(", ")}
@@ -1212,7 +1183,7 @@ export default function PuzzlePage() {
         </Box>
       )}
 
-      {/* Theme Dialog - Unchanged */}
+
       <Dialog
         open={themeDialogOpen}
         onClose={() => setThemeDialogOpen(false)}
@@ -1280,7 +1251,7 @@ export default function PuzzlePage() {
               )}
             />
 
-            {/* Popular Themes */}
+      
             <Box>
               <Typography variant="subtitle2">Popular Themes:</Typography>
               <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
@@ -1359,7 +1330,6 @@ export default function PuzzlePage() {
         </DialogActions>
       </Dialog>
 
-      {/* Snackbar for notifications - Unchanged */}
       <Snackbar
         open={snackbarOpen}
         autoHideDuration={3000}

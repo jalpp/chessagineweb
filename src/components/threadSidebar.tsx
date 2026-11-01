@@ -24,18 +24,14 @@ import {
   Close as CloseIcon,
 } from "@mui/icons-material";
 
-// ── Thread title with ID-based fallback ─────────────────────────────────────
 function ThreadListItemTitle() {
   const title = useAuiState((s) => s.threadListItem.title);
   const id = useAuiState((s) => s.threadListItem.id);
-  // Use last 4 chars of ID for a short unique label
   const shortId = id ? id.slice(-4).toUpperCase() : "????";
   return <>{title || `Chat #${shortId}`}</>;
 }
 
-// ── Single thread row ────────────────────────────────────────────────────────
-// Delete must be INSIDE Trigger's parent so layout stays as one row.
-// We use a flex row on Root, with Trigger taking flex:1 and Delete on the end.
+
 function ThreadItem() {
   return (
     <ThreadListItemPrimitive.Root>
@@ -61,7 +57,7 @@ function ThreadItem() {
           },
         }}
       >
-        {/* Trigger wraps the label area only */}
+ 
         <ThreadListItemPrimitive.Trigger
           style={{ all: "unset", display: "flex", alignItems: "center", gap: 6, flex: 1, minWidth: 0 }}
         >
@@ -81,7 +77,7 @@ function ThreadItem() {
           </Typography>
         </ThreadListItemPrimitive.Trigger>
 
-        {/* Delete — always in the row, hidden until hover */}
+ 
         <Tooltip title="Delete" placement="right">
           <ThreadListItemPrimitive.Delete
             style={{ all: "unset" }}
@@ -109,7 +105,6 @@ function ThreadItem() {
   );
 }
 
-// ── Inner sidebar content (shared between desktop + mobile drawer) ────────────
 function SidebarContent({ onClose }: { onClose?: () => void }) {
   return (
     <Box
@@ -158,7 +153,6 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
             </ThreadListPrimitive.New>
           </Tooltip>
 
-          {/* Close button — mobile drawer only */}
           {onClose && (
             <IconButton size="small" onClick={onClose} sx={{ p: 0.5 }}>
               <CloseIcon sx={{ fontSize: 16 }} />
@@ -167,7 +161,7 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
         </Box>
       </Box>
 
-      {/* Thread list */}
+
       <Box
         component={ThreadListPrimitive.Root}
         sx={{
@@ -195,7 +189,6 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
   );
 }
 
-// ── Desktop sidebar ──────────────────────────────────────────────────────────
 export function ThreadSidebar() {
   return (
     <Box sx={{ height: "100%", borderRight: 1, borderColor: "divider", overflow: "hidden" }}>
@@ -204,7 +197,6 @@ export function ThreadSidebar() {
   );
 }
 
-// ── Mobile: toggle button + drawer ──────────────────────────────────────────
 export function MobileThreadDrawer() {
   const [open, setOpen] = useState(false);
 

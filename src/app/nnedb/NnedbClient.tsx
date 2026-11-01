@@ -7,7 +7,6 @@ import {
   Chip,
   Button,
   Container,
-  Divider,
   Alert,
   Accordion,
   AccordionSummary,
@@ -371,7 +370,6 @@ Content-Type: application/json
         </TableContainer>
       </Paper>
 
-      {/* ── Endpoints heading ─────────────────────────────────────────────── */}
       <Box display="flex" alignItems="center" gap={1} mb={2}>
         <CodeIcon color="primary" />
         <Typography variant="h5" fontWeight={700}>
@@ -379,7 +377,6 @@ Content-Type: application/json
         </Typography>
       </Box>
 
-      {/* ── endpoint: analyze ────────────────────────────────────────────── */}
       <Accordion
         expanded={expanded === "endpoint-analyze"}
         onChange={toggle("endpoint-analyze")}
@@ -494,7 +491,6 @@ Content-Type: application/json
         </AccordionDetails>
       </Accordion>
 
-      {/* ── endpoint: batch-maia3 ────────────────────────────────────────── */}
       <Accordion
         expanded={expanded === "endpoint-batch"}
         onChange={toggle("endpoint-batch")}
@@ -626,7 +622,6 @@ Content-Type: application/json
         </Alert>
       </Paper>
 
-      {/* ── Rate limits ──────────────────────────────────────────────────── */}
       <Paper sx={{ p: 3, mb: 4 }}>
         <Box display="flex" alignItems="center" gap={1} mb={2}>
           <ErrorIcon color="warning" />
@@ -707,7 +702,6 @@ X-RateLimit-Reset: 1718123456789
         </Alert>
       </Paper>
 
-      {/* ── Error responses ───────────────────────────────────────────────── */}
       <Paper sx={{ p: 3, mb: 4 }}>
         <Box display="flex" alignItems="center" gap={1} mb={2}>
           <ErrorIcon color="error" />

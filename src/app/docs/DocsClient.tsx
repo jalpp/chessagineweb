@@ -79,7 +79,7 @@ const ChessAgineDocumentation = () => {
             </Box>
           </TabPanel>
 
-          {/* MCP */}
+  
           <TabPanel value={selectedTab} index={3}>
             <MCPdocs />
           </TabPanel>

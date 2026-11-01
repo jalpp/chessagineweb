@@ -12,7 +12,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useTheme } from "@/context/ThemeContext";
 import { chatThemeVars } from "@/libs/setting/helper";
 import { useAuth, useClerk } from "@clerk/nextjs";
-import { SignIn } from "@clerk/nextjs";
 import { useState } from "react";
 import {
   Dialog,
@@ -193,7 +192,7 @@ function ChatPageInner() {
       <TooltipProvider>
         <div style={vars} className="h-screen flex flex-col overflow-hidden">
  
-          {/* ── Top header bar ── */}
+      
           <Box
             display="flex"
             alignItems="center"
@@ -205,7 +204,7 @@ function ChatPageInner() {
               gap: 1,
             }}
           >
-            {/* Free plan upgrade nudge */}
+            
             {!isPaidTier ? (
               <Box
                 display="flex"
@@ -250,7 +249,7 @@ function ChatPageInner() {
                 </Button>
               </Box>
             ) : (
-              /* Paid: show usage progress inline */
+          
               <Box
                 display="flex"
                 alignItems="center"
@@ -302,7 +301,6 @@ function ChatPageInner() {
               </Box>
             )}
  
-            {/* Knowledge Cards button — paid only */}
             {isPaidTier && (
               <Tooltip title="Chess Knowledge Cards">
                 <IconButton
@@ -322,7 +320,7 @@ function ChatPageInner() {
               </Tooltip>
             )}
  
-            {/* Thread drawer — shown on mobile where sidebar is hidden */}
+            
             <Box sx={{ display: { xs: "flex", md: "none" } }}>
               <MobileThreadDrawer />
             </Box>
@@ -395,13 +393,11 @@ function ChatPageInner() {
             </Alert>
           )}
  
-          {/* Main area: sidebar left + thread right */}
+      
           <Box sx={{ flex: 1, display: "grid", gridTemplateColumns: { xs: "1fr", md: "200px 1fr" }, overflow: "hidden", minHeight: 0 }}>
-            {/* Thread sidebar — desktop only */}
             <Box sx={{ display: { xs: "none", md: "flex" }, flexDirection: "column", overflow: "hidden" }}>
               <ThreadSidebar />
             </Box>
-            {/* Chat thread */}
             <Box sx={{ overflow: "hidden", display: "flex", flexDirection: "column" }}>
               <Thread />
             </Box>

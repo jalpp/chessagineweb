@@ -201,7 +201,7 @@ function GameReviewRightPanel({
     </Box>
   );
 
-  // Show inline theme analysis
+
   return (
     <Box sx={{ pb: 2 }}>
       <Tabs
@@ -266,7 +266,6 @@ function GameReviewRightPanel({
   );
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
 
 function getSAN(prevFen: string, nextFen: string): { san: string; uci: string } | null {
   try {
@@ -285,34 +284,28 @@ function extractStartingFen(pgn: string): string | undefined {
   return pgn.match(/\[FEN "([^"]+)"\]/)?.[1];
 }
 
-// ── Left panel tab types ──────────────────────────────────────────────────────
 type LeftTab = "load" | "analysis" | "save";
 
-// ── Load section types ────────────────────────────────────────────────────────
+
 type LoadSection = "history" | "pgn" | "lichess" | "mygames" | "studies" | null;
 
-// ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function GamePage() {
   usePageReady();
   const muiTheme = useTheme();
   const isMobile = useMediaQuery(muiTheme.breakpoints.down("md"));
 
-  // Drawers (mobile only)
   const [analysisDrawerOpen, setAnalysisDrawerOpen] = useState(false);
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
 
-  // Left panel state
   const [leftTab, setLeftTab] = useState<LeftTab>("load");
   const [showThemeView, setShowThemeView] = useState(true);
   const [loadSection, setLoadSection] = useState<LoadSection>("history");
 
-  // Desktop inline-save state (title field + saving indicator)
   const [saveTitle, setSaveTitle] = useState("");
   const [saving, setSaving] = useState(false);
   const [savedConfirm, setSavedConfirm] = useState(false);
 
-  // Game state
   const [pgnText, setPgnText] = useSessionStorage("agine_game_page_pgn", "");
   const [game, setGame] = useState(new Chess());
   const [fen, setFen] = useState(game.fen());
@@ -328,32 +321,18 @@ export default function GamePage() {
   const [multiGameList, setMultiGameList] = useState<ParsedPGN[]>([]);
   const [currentGameHash, setCurrentGameHash] = useState("");
   const [historyDialogOpen, setHistoryDialogOpen] = useState(false);
-
-  // Auto-analysis mode: when false, engine/neural-net analysis is NOT triggered
-  // automatically on position changes. User must request it manually.
   const [autoAnalysis, setAutoAnalysis] = useState(false);
-
-  // Stable id — generated once per loaded game, used for all re-saves
   const [currentSaveId, setCurrentSaveId] = useSessionStorage("agine_current_save_id", "");
-
-  // Game storage hook
   const { games: savedGames, loading: savedGamesLoading, saveGame, deleteGame } = useGameStorage();
-
-  // Ref to suppress the moves-sync useEffect when tree is already set by loadFromHistory
   const skipMovesSync = useRef(false);
-
-  // Variation tree
   const [tree, setTree] = useState<VariationTree>(() => makeTree());
   const [prevFen, setPrevFen] = useState(new Chess().fen());
-
-  // "Queue all positions" — batch-queues every FEN in the loaded game
-  // (main line + variations) for background ChessDB analysis.
   const chessDbApiRef = useRef<ChessDbApi | null>(null);
   const [queueAllRunning, setQueueAllRunning] = useState(false);
   const [queueAllProgress, setQueueAllProgress] = useState<{ done: number; total: number } | null>(null);
   const [queueAllResult, setQueueAllResult] = useState<QueueAllResult | null>(null);
 
-  // Engine / AI hooks
+
   const {
     stockfishAnalysisResult, setStockfishAnalysisResult,
     openingData, setOpeningData, llmLoading, stockfishLoading,
@@ -375,15 +354,13 @@ export default function GamePage() {
   const [activeAnalysisTab, setActiveAnalysisTab] = useSessionStorage("agine_game_act_tab", 0);
   const { gameReviewTheme, setGameReviewTheme, analyzeGameTheme } = useGameTheme();
 
-  // Derived: save allowed only when review is complete
   const reviewReady = !gameReviewLoading && gameReview.length > 0;
 
-  // When a game is loaded, switch left panel to analysis
+
   useEffect(() => {
     if (moves.length > 0) setLeftTab("analysis");
   }, [moves]);
 
-  // Tree sync when moves loaded externally (e.g. plain PGN paste, not loadFromHistory)
   useEffect(() => {
     if (skipMovesSync.current) {
       skipMovesSync.current = false;
@@ -395,9 +372,9 @@ export default function GamePage() {
       setTree(newTree);
       setPrevFen(new Chess(startFen).fen());
     }
-  }, [moves]); // eslint-disable-line
+  }, [moves]); 
 
-  // Load from saved game on mount (bot game redirect)
+
   useEffect(() => {
     const id = sessionStorage.getItem("loadGameId");
     if (id) {
@@ -407,9 +384,9 @@ export default function GamePage() {
         if (saved) loadFromHistory(saved);
       }, 100);
     }
-  }, []); // eslint-disable-line
+  }, []);
 
-  // Board move → tree
+
   useEffect(() => {
     if (fen === prevFen) return;
     const result = getSAN(prevFen, fen);
@@ -430,10 +407,7 @@ export default function GamePage() {
     setPrevFen(nodeFen);
     setCurrentMoveIndex(idx);
     setRootCurrentMove(idx);
-    // Prefer comment/clock embedded in the tree node (populated by
-    // parseAnnotatedPGN from the original PGN annotations). Fall back to
-    // the flat parsedMovesWithComments array for games loaded without a
-    // full annotated PGN (e.g. plain move lists).
+ 
     const nodeComment = node?.comment || "";
     const nodeClk = nodeComment.match(/\[clk:([\d:]+(?:\.\d+)?)\]/)?.[1] || "";
     const cleanComment = nodeComment.replace(/\[clk:[^\]]*\]/g, "").trim();
@@ -444,9 +418,7 @@ export default function GamePage() {
     setStockfishAnalysisResult(null);
   }, [tree, parsedMovesWithComments, setRootCurrentMove, setStockfishAnalysisResult]);
 
-  // Play a move suggested by Stockfish, ChessDB, or a neural net (clicking
-  // one of those rows applies its move to the board as a new variation,
-  // same as a drag/drop move).
+
   const handlePlayMove = useCallback((uci: string) => {
     const newFen = applyUciMove(fen, uci);
     if (!newFen) return;
@@ -454,9 +426,7 @@ export default function GamePage() {
     setFen(newFen);
   }, [fen]);
 
-  // Append a whole move sequence (e.g. clicking the 3rd move of a
-  // Stockfish/ChessDB PV) onto the game as a chain of tree nodes from the
-  // current position, in one step.
+ 
   const handlePlayMoveSequence = useCallback((uciMoves: string[]) => {
     const chain = buildMoveChain(fen, uciMoves);
     if (chain.length === 0) return;
@@ -528,27 +498,20 @@ export default function GamePage() {
     handleNavigate(node.fen, node.id);
   }, [tree, handleNavigate]);
 
-  // Appends chat discussion about the currently selected move onto that
-  // move's PGN comment, so it round-trips through export/save like any
-  // other annotation (see AnalysisChatPanel's "Add to notation" action).
+
   const annotateFromChat = useCallback((text: string) => {
     setTree(prev => {
       const node = findNode(prev.root, prev.cursor);
       const existing = node?.comment?.trim();
       const merged = existing ? `${existing}\n\n${text}` : text;
-      // The "current move" comment box (GameInfoTab) is a separate piece
-      // of state that's normally only refreshed by handleNavigate/goToMove
-      // when a move is clicked — without this it stays showing the old
-      // text until the user clicks away and back, making the annotation
-      // look like it didn't take even though the tree node updated fine.
+    
       setComment(merged);
       return setNodeComment(prev, prev.cursor, merged);
     });
   }, [setComment]);
 
   const treePly = useMemo(() => findNode(tree.root, tree.cursor)?.ply ?? 0, [tree]);
-  // True when the cursor is inside a variation (not on the main line).
-  // Used to suppress game-review arrows which only apply to the main line.
+
   const isInVariation = useMemo(() => !isMainLine(tree.root, tree.cursor), [tree]);
   const treeMaxPly = useMemo(() => {
     let n = tree.root; let d = 0;
@@ -566,13 +529,7 @@ export default function GamePage() {
     return () => window.removeEventListener("keydown", fn);
   }, [handleTreePrevious, handleTreeNext]);
 
-  // PGN helpers
 
-  /**
-   * Strip ALL nested variations from a PGN movetext string.
-   * A simple regex like /\([^)]*\)/g only removes one level of nesting;
-   * this handles arbitrary depth (e.g. nested annotations from Dojo/chess.com).
-   */
   const stripVariations = (text: string): string => {
     let result = "";
     let depth = 0;
@@ -614,8 +571,6 @@ export default function GamePage() {
         try { tempGame.move(mv); } catch { throw new Error(`Invalid move: ${mv}`); }
       }
     } else if (!startFen && body) {
-      // chess.js loadPgn handles variations and comments natively, but strip
-      // unknown [%tag] annotations inside comments that can trip its parser.
       const sanitised = body.replace(/\[%[^\]]*\]/g, "");
       tempGame.loadPgn(sanitised);
     }
@@ -639,9 +594,6 @@ export default function GamePage() {
     setComment("");
     setClock("");
     setGameReview([]);
-    // Build the tree from the full annotated PGN so that comments,
-    // NAGs, clock annotations and variations from Lichess/chess.com/Dojo
-    // are all preserved. Fall back to flat movesToTree if parsing fails.
     let builtTree;
     try {
       builtTree = pgn.trim() ? parseAnnotatedPGN(pgn, startFen) : movesToTree(ml, startFen);
@@ -751,7 +703,7 @@ export default function GamePage() {
   const annotatedPgn = useMemo(() => treeToPGN(tree, gameInfo), [tree, gameInfo]);
   const treeData = useMemo(() => serializeTree(tree), [tree]);
 
-  // ── Shared save logic — used by both desktop inline and mobile dialog ──────
+ 
   const generateGameTitle = () => {
     const white = gameInfo.White || "Unknown";
     const black = gameInfo.Black || "Unknown";
@@ -786,7 +738,6 @@ export default function GamePage() {
     }
   };
 
-  // ── Load panel ────────────────────────────────────────────────────────────
   const loadMenuItems: { id: LoadSection; icon: React.ReactNode; label: string; count?: number }[] = [
     { id: "history", icon: <HistoryIcon sx={{ fontSize: 16 }} />, label: "Saved Games", count: savedGames.length },
     { id: "pgn",     icon: <UploadFileIcon sx={{ fontSize: 16 }} />, label: "Paste PGN" },
@@ -901,7 +852,6 @@ export default function GamePage() {
     }}>
       {moves.length > 0 ? (
         <Stack spacing={1.5}>
-          {/* ── Auto-analysis mode toggle ───────────────────────────── */}
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1, p: 1, borderRadius: 1, border: "1px solid", borderColor: "divider" }}>
             <FormControlLabel
               control={
@@ -1087,7 +1037,7 @@ export default function GamePage() {
     </Box>
   );
 
-  // ── Board panel ───────────────────────────────────────────────────────────
+  
   const boardPanel = (
     <AiChessboardPanel
       game={game} fen={fen}
@@ -1113,7 +1063,7 @@ export default function GamePage() {
     />
   );
 
-  // ── Desktop: 3 equal columns ──────────────────────────────────────────────
+  
   if (!isMobile) {
     return (
       <Box sx={{
@@ -1122,7 +1072,6 @@ export default function GamePage() {
         height: "100vh",
         overflow: "hidden",
       }}>
-        {/* LEFT: Load | Analysis | Save tabs */}
         <Box sx={{ borderRight: 1, borderColor: "divider", display: "flex", flexDirection: "column", overflow: "hidden" }}>
           <Box sx={{ display: "flex", flexShrink: 0, borderBottom: 1, borderColor: "divider", bgcolor: "background.paper" }}>
             {([
@@ -1148,14 +1097,13 @@ export default function GamePage() {
           </Box>
         </Box>
 
-        {/* CENTER: board */}
+      
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", borderRight: 1, borderColor: "divider" }}>
           {boardPanel}
         </Box>
 
-        {/* RIGHT: move list + game review graph/stats */}
+      
         <Box sx={{ display: "flex", flexDirection: "column", overflow: "hidden" }}>
-          {/* Header */}
           <Box sx={{
             px: 2, py: 0.75, flexShrink: 0,
             borderBottom: 1, borderColor: "divider", bgcolor: "background.paper",
@@ -1183,7 +1131,6 @@ export default function GamePage() {
             </Box>
           </Box>
 
-          {/* Move list — expands when panel is hidden */}
           <Box sx={{
             flex: showThemeView && gameReview.length > 0 ? "0 0 auto" : "1 1 auto",
             maxHeight: showThemeView && gameReview.length > 0 ? "35vh" : "100%",
@@ -1195,7 +1142,6 @@ export default function GamePage() {
             <AnnotatedMoveList tree={tree} onTreeChange={setTree} onNavigate={handleNavigate} gameResult={gameInfo.Result} gameReview={gameReview} />
           </Box>
 
-          {/* Theme Analysis panel — only shown when toggled on and review ready */}
           {showThemeView && gameReview.length > 0 && !gameReviewLoading && (
             <Box sx={{
               flex: 1, overflowY: "auto", p: 1,
@@ -1222,7 +1168,7 @@ export default function GamePage() {
     );
   }
 
-  // ── Mobile ────────────────────────────────────────────────────────────────
+
   return (
     <Box sx={{ minHeight: "100vh", pb: moves.length > 0 ? 10 : 2 }}>
       {moves.length === 0 ? (
@@ -1297,7 +1243,6 @@ export default function GamePage() {
             <MultiGameNavigator games={multiGameList} currentGameHash={currentGameHash} onGameSelect={handleMultiGameSelect} />
           )}
 
-          {/* Move list inline below board — save icon opens modal on mobile */}
           <Box sx={{
             mt: 1.5, border: 1, borderColor: "divider", borderRadius: 1,
             overflow: "hidden", maxHeight: 280, display: "flex", flexDirection: "column",
@@ -1337,7 +1282,7 @@ export default function GamePage() {
         </Box>
       )}
 
-      {/* FAB: Analysis only (mobile) */}
+ 
       {moves.length > 0 && (
         <Fab color="primary" onClick={() => setAnalysisDrawerOpen(true)}
           sx={{ position: "fixed", bottom: 20, right: 20, zIndex: 1000 }}>
@@ -1345,7 +1290,7 @@ export default function GamePage() {
         </Fab>
       )}
 
-      {/* Analysis drawer (mobile) */}
+
       <Drawer anchor="bottom" open={analysisDrawerOpen} onClose={() => setAnalysisDrawerOpen(false)}
         sx={{ "& .MuiDrawer-paper": { height: "85vh", borderTopLeftRadius: 16, borderTopRightRadius: 16 } }}>
         <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
@@ -1357,7 +1302,6 @@ export default function GamePage() {
         </Box>
       </Drawer>
 
-      {/* Save dialog — mobile only, triggered by save icon in move list header */}
       <SaveGameReviewDialog
         saveDialogOpen={saveDialogOpen}
         setSaveDialogOpen={setSaveDialogOpen}

@@ -45,10 +45,9 @@ const ICONS: Record<string, FC<{ className?: string }>> = {
   critical:   (p) => <Swords    {...p} />,
 };
 
-// ─── Commands ─────────────────────────────────────────────────────────────────
 
 const CHESS_COMMANDS = [
-  // ── Engine analysis
+
   {
     id: "stockfish",
     label: "/stockfish",
@@ -96,7 +95,6 @@ const CHESS_COMMANDS = [
     label: "/endgame",
     description: "Endgame technique lesson for the current structure",
   },
-  // ── Database / openings
   {
     id: "opening",
     label: "/opening",
@@ -112,7 +110,6 @@ const CHESS_COMMANDS = [
     label: "/review",
     description: "Review my last Lichess game with theme analysis",
   },
-  // ── Input helpers
   {
     id: "fen",
     label: "/fen",
@@ -127,7 +124,6 @@ const CHESS_COMMANDS = [
 
 type CommandId = (typeof CHESS_COMMANDS)[number]["id"];
 
-// ─── Prompts ──────────────────────────────────────────────────────────────────
 
 const PROMPTS: Partial<Record<CommandId, string>> = {
   stockfish:
@@ -161,7 +157,6 @@ const PLACEHOLDERS: Partial<Record<CommandId, string>> = {
   pgn: "Load and analyze this game:\n\n[paste PGN here]",
 };
 
-// ─── Component ────────────────────────────────────────────────────────────────
 
 export const ChessSlashCommands: FC = () => {
   const aui = useAui();

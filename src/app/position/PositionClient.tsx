@@ -313,7 +313,6 @@ export default function PositionPage() {
     </Box>
   );
 
-  // ── desktop ───────────────────────────────────────────────────────────────
   if (!isMobile) {
     return (
       <Box sx={{
@@ -322,7 +321,7 @@ export default function PositionPage() {
         height: "100vh",
         overflow: "hidden",
       }}>
-        {/* LEFT: Analysis | Position tabs */}
+ 
         <Box sx={{ borderRight: 1, borderColor: "divider", display: "flex", flexDirection: "column", overflow: "hidden" }}>
           <Box sx={{ display: "flex", flexShrink: 0, borderBottom: 1, borderColor: "divider", bgcolor: "background.paper" }}>
             {([
@@ -354,25 +353,24 @@ export default function PositionPage() {
           </Box>
         </Box>
 
-        {/* CENTER: board */}
+ 
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", borderRight: 1, borderColor: "divider" }}>
           {boardPanel}
         </Box>
 
-        {/* RIGHT: move list */}
+     
         {moveListPanel}
       </Box>
     );
   }
 
-  // ── mobile ────────────────────────────────────────────────────────────────
   return (
     <Box sx={{ p: 1, minHeight: "100vh", pb: 12 }}>
       <Box sx={{ display: "flex", justifyContent: "center" }}>
         {boardPanel}
       </Box>
 
-      {/* Inline move list */}
+
       <Box sx={{
         mt: 1.5, border: 1, borderColor: "divider", borderRadius: 1,
         overflow: "hidden", maxHeight: 240, display: "flex", flexDirection: "column",
@@ -396,7 +394,6 @@ export default function PositionPage() {
         </Box>
       </Box>
 
-      {/* Position (FEN) quick panel */}
       <Box sx={{ mt: 1.5 }}>
         <List dense disablePadding>
           <ListItemButton
@@ -414,7 +411,7 @@ export default function PositionPage() {
         </List>
       </Box>
 
-      {/* FAB: Analysis */}
+    
       <Fab
         color="primary"
         onClick={() => setAnalysisDrawerOpen(true)}
@@ -423,7 +420,7 @@ export default function PositionPage() {
         <AnalyticsIcon />
       </Fab>
 
-      {/* Analysis drawer */}
+   
       <Drawer
         anchor="bottom"
         open={analysisDrawerOpen}

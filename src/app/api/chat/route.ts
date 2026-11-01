@@ -162,10 +162,6 @@ export async function POST(req: Request) {
 
 
   const isByoModel = BYO_MODELS.includes(selectedModel);
-  // The gift model (qwen3-coder-next) is free for every signed-in user and
-  // never subject to the daily AgineCloud budget — skip both the ":free"
-  // suffixing (it has no free variant on OpenRouter) and the cap check
-  // below, same as a BYO model.
   const isGiftModel = selectedModel === GIFT_MODEL;
 
   if (!isByoModel && !isGiftModel) {
@@ -193,7 +189,7 @@ export async function POST(req: Request) {
         lichessUsername = raw.trim();
       }
     } catch {
-      // Non-critical — agent still works without it
+  
     }
   }
 
@@ -277,7 +273,6 @@ export async function POST(req: Request) {
           return incrementDailyUsage(capturedUserId, totalTokens, cost);
         })
         .catch(() => {
-          // Usage unavailable — skip recording
         });
     }
 

@@ -71,7 +71,6 @@ export default function PrivacyPage() {
   return (
     <Box sx={{ minHeight: "100vh", bgcolor: "background.default", py: { xs: 4, md: 7 } }}>
       <Container maxWidth="md">
-        {/* Header */}
         <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 1.5 }}>
           <Box sx={{
             width: 44, height: 44, borderRadius: 2,
@@ -96,9 +95,7 @@ export default function PrivacyPage() {
 
         <Divider sx={{ mb: 4 }} />
 
-        {/* At-a-glance summary */}
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2, mb: 4 }}>
-          {/* What we store */}
           <Paper elevation={0} sx={{
             p: 2.5, borderRadius: 2,
             border: `1px solid ${alpha(success, 0.3)}`,
@@ -122,7 +119,6 @@ export default function PrivacyPage() {
             </Stack>
           </Paper>
 
-          {/* What we NEVER store */}
           <Paper elevation={0} sx={{
             p: 2.5, borderRadius: 2,
             border: `1px solid ${alpha(error, 0.25)}`,
@@ -147,7 +143,6 @@ export default function PrivacyPage() {
           </Paper>
         </Box>
 
-        {/* Key highlights */}
         <Stack direction="row" flexWrap="wrap" gap={1} sx={{ mb: 4 }}>
           {[
             "No chat message storage",
@@ -168,7 +163,7 @@ export default function PrivacyPage() {
 
         <Divider sx={{ mb: 4 }} />
 
-        {/* Full policy sections */}
+
         <Stack spacing={3}>
           {sections.map((s) => (
             <Paper key={s.title} elevation={0} sx={{

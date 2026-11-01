@@ -29,8 +29,6 @@ import {
   Close as CloseIcon,
   Download as DownloadIcon,
   RestartAlt as RestartIcon,
-  Chat as ChatIcon,
-  CloudDownload,
   Flag as ResignIcon,
   AnalyticsOutlined,
 } from "@mui/icons-material";
@@ -38,10 +36,8 @@ import { Chess } from "chess.js";
 import AiChessboardPanel from "@/componets/analysis/AiChessboard";
 import useAgine from "@/hooks/useAgine";
 import { TabPanel } from "@/componets/tabs/tab";
-import { MODEL_CONFIGS } from "@/libs/nets/types";
 import PGNView from "@/componets/tabs/PgnView";
 import SaveGameReviewDialog, {
-  SavedGameReview,
 } from "@/componets/game/SaveGameReviewDialog";
 import { Menu, SaveIcon } from "lucide-react";
 import {
@@ -57,8 +53,6 @@ import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import { TimerDisplay } from "@/componets/game/TimerDisplay";
 import { FenSelector } from "@/componets/game/FenSelector";
 import { useGameTheme } from "@/hooks/useGameTheme";
-
-
 
 export default function PlayVsBotsPage() {
   usePageReady();
@@ -79,7 +73,6 @@ export default function PlayVsBotsPage() {
   const [controlDrawerOpen, setControlDrawerOpen] = useState(false);
   const [currentMoveIndex, setCurrentMoveIndex] = useState(0);
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
-  // Stable id for this bot game — generated once, used for all re-saves
   const [botGameSaveId] = useState(() => Date.now().toString());
   const [startingFen, setStartingFen] = useState<string>(new Chess().fen());
 

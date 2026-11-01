@@ -11,9 +11,7 @@ interface GameReview {
   userId: string;
   title: string;
   pgnPacked: string;
-  /** Compact flat-serialized variation tree — updated on every save */
   treeData?: SerializedTree;
-  /** Legacy: annotated PGN string – present only on old documents */
   annotatedPgn?: string;
   result: string;
   moveCount: number;
@@ -22,7 +20,6 @@ interface GameReview {
   moves: unknown[];
   gameInfo: Record<string, unknown>;
   savedAt: Date;
-  /** Last time the user re-saved annotations/tree */
   updatedAt: Date;
 }
 
@@ -38,7 +35,6 @@ async function checkAccess() {
   return { userId };
 }
 
-// ── GET: list all saved games for the user ─────────────────────────────────
 export async function GET() {
   const access = await checkAccess();
   if ("error" in access) return Response.json({ error: access.error }, { status: access.status });
@@ -52,15 +48,14 @@ export async function GET() {
 
   const decoded = await Promise.all(
     docs.map(async (doc) => {
-      // Decode compressed PGN back to readable string
+
       let pgn = "";
       try {
         pgn = await decodePGN(doc.pgnPacked);
       } catch {
         pgn = "";
       }
-      // Strip pgnPacked (binary) from response — client gets decoded pgn instead
-      // Also map MongoDB _id → id to match the SavedGameReview interface
+    
       const { pgnPacked, _id, ...rest } = doc as GameReview & { pgnPacked: string; _id: string };
       return { ...rest, id: _id, pgn };
     })
@@ -88,7 +83,6 @@ export async function POST(req: NextRequest) {
   if (!pgnPacked || typeof pgnPacked !== "string") {
     return Response.json({ error: "Missing or invalid pgnPacked" }, { status: 400 });
   }
-  // Server-side guard: never save without a completed game review
   if (!Array.isArray(gameReview) || gameReview.length === 0) {
     return Response.json({ error: "Game review must be complete before saving" }, { status: 400 });
   }
@@ -97,10 +91,10 @@ export async function POST(req: NextRequest) {
   const now = new Date();
 
   await col.updateOne(
-    // Match by _id scoped to the user
+ 
     { _id: id, userId: access.userId },
     {
-      // On first save: write everything
+     
       $setOnInsert: {
         _id: id,
         userId:    access.userId,
@@ -111,7 +105,6 @@ export async function POST(req: NextRequest) {
         gameInfo:  gameInfo  ?? {},
         savedAt:   now,
       },
-      // On every save (insert or update): refresh tree, theme, review and metadata
       $set: {
         treeData:        treeData        ?? null,
         title:           title           ?? "",
@@ -126,7 +119,6 @@ export async function POST(req: NextRequest) {
   return Response.json({ ok: true });
 }
 
-// ── DELETE: remove a saved game ────────────────────────────────────────────
 export async function DELETE(req: NextRequest) {
   const access = await checkAccess();
   if ("error" in access) return Response.json({ error: access.error }, { status: access.status });

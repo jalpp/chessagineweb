@@ -17,7 +17,6 @@ import {
   CheckCircle as CheckIcon,
 } from "@mui/icons-material";
 import { useAuth, useClerk } from "@clerk/nextjs";
-import { SignIn } from "@clerk/nextjs";
 import { useSettings } from "@/context/SettingContext";
 import { useTheme as useAppTheme, ThemeType } from "@/context/ThemeContext";
 import { BOARD_THEMES, PIECE_STYLE_TYPES, is3DSet } from "@/libs/setting/helper";

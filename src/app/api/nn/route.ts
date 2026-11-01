@@ -21,17 +21,6 @@ const ratelimit = new Ratelimit({
   prefix: "@upstash/ratelimit",
 });
 
-function hasPerMoveWdl(data: any): boolean {
-  const topMoves = data?.data?.topMoves;
-  if (!Array.isArray(topMoves) || topMoves.length === 0) return false;
-  return topMoves.every(
-    (m: any) =>
-      m.wdl !== undefined &&
-      m.whiteWdl !== undefined &&
-      m.blackWdl !== undefined,
-  );
-}
-
 export async function OPTIONS(_req: NextRequest): Promise<NextResponse> {
   return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
 }
