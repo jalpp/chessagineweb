@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import DocsClient from "./DocsClient";
 
 export const metadata: Metadata = {
-  title: "ChessAgine Docs – Features, FAQ & MCP Setup",
+  title: "ChessAgine Docs – Features, FAQ, MCP & Credits",
   description:
-    "Full documentation for ChessAgine: features, FAQs, guest chat setup with your own API key, and how to set up the ChessAgine MCP server for Claude Desktop.",
+    "Full documentation for ChessAgine: features, FAQs, guest chat setup, MCP setup, and credits for the services and open-source projects we use.",
   alternates: { canonical: "https://www.chessagine.xyz/docs" },
   openGraph: {
-    title: "ChessAgine Docs – Features, FAQ & MCP Guide",
+    title: "ChessAgine Docs – Features, FAQ, MCP & Credits",
     description:
-      "Learn about ChessAgine features, guest chat setup, FAQs, and MCP server setup.",
+      "Learn about ChessAgine features, guest chat setup, FAQs, MCP setup, and project credits.",
     url: "https://www.chessagine.xyz/docs",
   },
 };
