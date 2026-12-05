@@ -6,27 +6,31 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import BlockIcon from "@mui/icons-material/Block";
 
 const stored = [
-  "Your application settings and preferences",
-  "Your puzzle rating (stored in your browser's local storage and database when logged in)",
+  "Settings, puzzle progress, saved games, and Knowledge Cards in browser storage",
+  "API keys and optional Lichess credentials in browser storage",
 ];
 
 const neverStored = [
-  "Chat messages or conversation history",
-  "Chess board positions or game data beyond your session if you have not saved yourself with paid tier",
+  "ChessAgine accounts or email addresses; sign-in is not used",
+  "Chat history or API keys in ChessAgine's database",
 ];
 
 const sections = [
   {
     title: "Who We Are",
-    body: `ChessAgine is a free chess analysis platform. This Privacy Policy explains how we collect, use, and protect your information when you use our service at chessagine.xyz`,
+    body: `ChessAgine at chessagine.xyz is a free chess side project made for fun and maintained by jalpp. It is not a company. No account or email address is required to use the site.`,
   },
   {
-    title: "API Keys",
-    body: `ChessAgine allows you to enter third-party API keys (e.g., OpenAI, Anthropic, Google Gemini, OpenRouter, Chessboardmagic). These keys are stored exclusively in your browser's local storage and are never transmitted to or stored on ChessAgine's servers. We have no visibility into your API keys. You can delete them at any time through the Settings page or by clearing your browser's local storage.`,
+    title: "Browser Storage",
+    body: `Settings, puzzle progress, saved games, Knowledge Cards, API keys, and optional Lichess credentials are stored in your browser using local storage or IndexedDB. This data is not synced between devices or saved to a ChessAgine account. Anyone with access to your browser profile may be able to access it. You can clear it through the app or your browser's storage settings.`,
   },
   {
-    title: "Cookies and Local Storage",
-    body: `ChessAgine uses browser local storage and session storage to remember your settings, current game state, and puzzle rating between sessions. Authentication cookies are used for session management. We do not use advertising cookies or track you across other websites.`,
+    title: "AI Chat and API Keys",
+    body: `When you use Agine Chat, your prompt, chess context, selected model, and the API key for that provider are sent from your browser to the ChessAgine app server, which forwards the request to OpenRouter, Anthropic, or Google Gemini. ChessAgine does not intentionally store chat history or API keys after processing the request. The selected provider receives your prompt and key and handles them under its own privacy policy and terms; provider charges may apply.`,
+  },
+  {
+    title: "Third-Party Services and Analytics",
+    body: `The site uses Vercel Analytics and Speed Insights for site usage and performance metrics. If you connect Lichess or use another external integration, the relevant data is sent to that service to provide the requested feature. Those services have their own privacy policies. ChessAgine does not sell personal data or use advertising trackers.`,
   },
 ];
 
@@ -119,11 +123,11 @@ export default function PrivacyPage() {
         {/* Key highlights */}
         <Stack direction="row" flexWrap="wrap" gap={1} sx={{ mb: 4 }}>
           {[
-            "No chat message storage",
-            "API keys stay in your browser",
+            "No account or email required",
+            "Browser-local settings and keys",
+            "Chat processed by your chosen provider",
             "No advertising",
             "No data selling",
-            "Vercel Analytics only",
           ].map((label) => (
             <Chip key={label} label={label} size="small" sx={{
               fontSize: "0.7rem", height: 24,

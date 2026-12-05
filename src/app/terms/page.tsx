@@ -10,50 +10,38 @@ const sections = [
   },
   {
     title: "2. Description of Service",
-    body: `ChessAgine is a chess analysis platform that provides tools including engine analysis (Stockfish), neural network evaluation (Leela Chess Zero, Maia), large language model integrations, puzzle solving, game review, and bot play functionality. The Service is provided as-is for educational and entertainment purposes.`,
+    body: `ChessAgine is a free chess side project made for fun and maintained by jalpp. It is not a company or professional coaching service. The Service provides tools including engine analysis (Stockfish), neural network evaluation (Leela Chess Zero, Maia), large language model integrations, puzzle solving, game review, and bot play functionality, for educational and entertainment purposes.`,
   },
   {
-    title: "3. User Accounts",
-    body: `User authentication is managed by a third-party authentication provider. By creating an account, you agree to provide accurate and complete information. You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account.`,
+    title: "3. Guest Access and Local Data",
+    body: `No ChessAgine account, email address, or sign-in is required. Settings, saved games, Knowledge Cards, and API keys are stored in your browser and are not synced to an account or across devices. Anyone with access to your browser profile may be able to access this local data. You can remove it through the app or your browser's storage settings.`,
   },
   {
     title: "4. Acceptable Use",
-    body: `You agree not to use the Service for any unlawful purpose or in a way that could harm ChessAgine or other users. Prohibited activities include: attempting to reverse-engineer or abuse the Service's APIs; using automated bots to create accounts or abuse free tier limits; uploading malicious content; or circumventing any rate limits or access controls.`,
+    body: `You agree not to use the Service for any unlawful purpose or in a way that could harm ChessAgine, its maintainer, or other users. Prohibited activities include attempting to abuse or disrupt the Service's APIs, uploading malicious content, or circumventing applicable rate limits or access controls.`,
   },
   {
     title: "5. API Keys and Third-Party Services",
-    body: `The Service allows you to connect third-party API keys (e.g., OpenAI, Anthropic, Google). These keys are stored locally in your browser and are never transmitted to or stored on ChessAgine servers. You are solely responsible for the usage and security of your own API keys and for any charges incurred through those third-party services.`,
+    body: `Agine Chat requires an API key from a supported provider such as OpenRouter, Anthropic, or Google Gemini. Keys are saved in your browser and sent to the ChessAgine app server with chat requests so it can forward them to the selected provider. ChessAgine does not intentionally save your key or chat history. Your provider's terms and privacy policy apply, and you are responsible for key security and any provider charges.`,
   },
   {
     title: "6. Intellectual Property",
     body: `ChessAgine is free software released under the GNU Affero General Public License v3.0 (AGPL-3.0). You are free to use, copy, modify, and distribute the source code in accordance with that license. The ChessAgine name and logo remain the property of the ChessAgine project. Chess content from Lichess is used under their respective open licenses.`,
   },
   {
-    title: "7. Subscriptions and Payments",
-    body: `Certain premium features may be available through a paid subscription. Subscriptions are billed on the terms displayed at purchase. You may cancel at any time. Free tier usage is subject to daily and monthly limits as displayed in the application.`,
-  },
-  {
-    title: "8. Disclaimer of Warranties",
+    title: "7. Disclaimer of Warranties",
     body: `The Service is provided "as is" without warranty of any kind, express or implied. ChessAgine does not warrant that the Service will be uninterrupted, error-free, or free of harmful components. Chess analysis results are provided for informational purposes only and should not be relied upon for competitive or commercial purposes.`,
   },
   {
-    title: "9. Limitation of Liability",
+    title: "8. Limitation of Liability",
     body: `To the maximum extent permitted by applicable law, ChessAgine and its contributors shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising out of or related to your use of the Service, even if advised of the possibility of such damages.`,
   },
   {
-    title: "10. Termination",
-    body: `ChessAgine reserves the right to suspend or terminate your access to the Service at any time for any reason, including violation of these Terms. You may stop using the Service at any time. Upon termination, provisions that by their nature should survive will remain in effect.`,
+    title: "9. Agine Chat — AI Chess Assistant",
+    body: `Agine Chat is provided for chess education and entertainment purposes only. AI responses may be inaccurate or incomplete and should not be treated as authoritative chess, legal, or other professional advice. Chat prompts and your API key are sent through the ChessAgine app server to your selected AI provider, whose terms and privacy policy govern their processing. ChessAgine does not save chat history. You are responsible for your use of AI output and for provider charges.`,
   },
   {
-    title: "11. Governing Law",
-    body: `These Terms shall be governed by and construed in accordance with applicable law. Any disputes arising from these Terms or your use of the Service shall be resolved through good-faith negotiation where possible.`,
-  },
-  {
-    title: "12. Agine Chat — AI Chess Assistant",
-    body: `ChessAgine includes Agine Chat, an AI-powered chess assistant. By using Agine Chat you agree to the following: (a) Agine Chat is provided for chess education and entertainment purposes only. (b) You must not use any output from Agine Chat for unlawful, harmful, abusive, or deceptive purposes. (c) AI responses are generated by third-party large language models and may occasionally be inaccurate, incomplete, or inconsistent — they should not be treated as authoritative chess or legal advice. (d) You must not attempt to manipulate Agine Chat into producing content that violates these Terms or applicable law, including through prompt injection or jailbreaking techniques. (e) ChessAgine is not liable for any decisions made based on Agine Chat output. (f) Conversation content is not stored on ChessAgine servers. (g) Usage of underlying AI models is subject to the respective provider's terms of service (OpenAI, Anthropic, Google, etc.). By sending a message in Agine Chat, you confirm your acceptance of these conditions.`,
-  },
-  {
-    title: "13. Contact",
+    title: "10. Contact",
     body: `If you have questions about these Terms of Service, please reach out to us via our Discord community`,
   },
 ];

@@ -54,18 +54,6 @@ export default function LichessCallbackPage() {
         saveLichessCredentials(access_token, account.username);
         setUsername(account.username);
 
-        // 4. Optionally sync username to Clerk metadata (best-effort, not critical)
-        try {
-          await fetch("/api/lichess/sync-metadata", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ lichessUsername: account.username }),
-          });
-        } catch {
-          // non-critical – localStorage is the source of truth for the UI
-          console.warn("Could not sync lichessUsername to Clerk metadata");
-        }
-
         setStatus("success");
       } catch (err) {
         console.error("[lichess/callback]", err);

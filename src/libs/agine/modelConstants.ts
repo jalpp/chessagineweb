@@ -30,19 +30,4 @@ export const BYO_MODELS = [
 ];
 
 
-export const PREMIUM_MODELS = [
-  "google/gemini-3.1-pro-preview",
-  "anthropic/claude-sonnet-5",
-  "nvidia/nemotron-3-super-120b-a12b",
-  "meta-llama/llama-4-scout",
-  "openai/gpt-5.6-sol",
-];
-
-
-export const FREE_ROUTER_MODEL = "openrouter/free";
-
-
-export const GIFT_MODEL = "qwen/qwen3-coder-next";
-
-/** Models selectable by free-tier users without any key or upgrade. */
-export const FREE_TIER_MODELS = [GIFT_MODEL, FREE_ROUTER_MODEL];
+export const DEFAULT_MODEL = BYO_OPENROUTER_MODELS[0];

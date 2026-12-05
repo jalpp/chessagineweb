@@ -3,20 +3,11 @@ import { toAISdkStream } from "@mastra/ai-sdk";
 import { resetAgineMcpClient } from "@/mastra/mcp/agineClient";
 import { createChessAgineAgent } from "@/mastra/agents";
 import { RequestContext } from "@mastra/core/request-context";
-import { auth, clerkClient } from "@clerk/nextjs/server";
-import { calculateCost, FREE_FALLBACK_MODEL } from "@/mastra/router";
 import {
-  getDailyUsage,
-  incrementDailyUsage,
-  isDailyLimitHit,
-} from "@/lib/usage";
-import {
-  PREMIUM_MODELS,
   BYO_ANTHROPIC_MODELS,
   BYO_GEMINI_MODELS,
   BYO_OPENROUTER_MODELS,
   BYO_MODELS,
-  GIFT_MODEL,
 } from "@/libs/agine/modelConstants";
 import { sanitizeTrailingAssistantMessage } from "@/libs/agine/sanitizeMessages";
 
@@ -29,16 +20,10 @@ const MAX_BOARD_CONTEXT_BYTES = 24 * 1024;
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  const { userId, has } = await auth();
-  const isAuthenticated = !!userId;
-  const isPaidTier = has?.({ plan: "paid_tier" }) ?? false;
-
   const { messages, apiSettings, knowledgeContext, boardContext, panelMode, tokens } =
     await req.json();
 
-  apiSettings.provider = "agineCloud";
-
-  if (!apiSettings?.model) {
+  if (typeof apiSettings?.model !== "string" || !apiSettings.model.trim()) {
     return Response.json(
       { error: "API settings are required (model)" },
       { status: 400 }
@@ -47,25 +32,12 @@ export async function POST(req: Request) {
 
   const selectedModel = apiSettings.model.replace(/^"|"$/g, "");
 
-  if (!isAuthenticated) {
+  if (!BYO_MODELS.includes(selectedModel)) {
     return Response.json(
       {
-        error:
-          "Please sign up to use Agine Chat. agineCloud models run on community donated resources. " +
-          "You can read more about setup on the docs page.",
+        error: "Select a model that uses your own OpenRouter, Anthropic, or Google Gemini API key.",
       },
-      { status: 401 }
-    );
-  }
-
-  if (PREMIUM_MODELS.includes(selectedModel) && !isPaidTier) {
-    return Response.json(
-      {
-        error:
-          `The model "${selectedModel}" is only available on the paid tier. ` +
-          "Please upgrade your plan at /pricing to access premium models.",
-      },
-      { status: 403 }
+      { status: 400 }
     );
   }
 
@@ -108,9 +80,9 @@ export async function POST(req: Request) {
       {
         error:
           `The model "${selectedModel}" requires your own Anthropic API key. ` +
-          "Please add it in Settings → API Integrations → Anthropic API Key.",
+          "Please add it in Model Settings → Anthropic API Key.",
       },
-      { status: 403 }
+      { status: 400 }
     );
   }
 
@@ -119,9 +91,9 @@ export async function POST(req: Request) {
       {
         error:
           `The model "${selectedModel}" requires your own Google Gemini API key. ` +
-          "Please add it in Settings → API Integrations → Google Gemini API Key.",
+          "Please add it in Model Settings → Google Gemini API Key.",
       },
-      { status: 403 }
+      { status: 400 }
     );
   }
 
@@ -130,24 +102,13 @@ export async function POST(req: Request) {
       {
         error:
           `The model "${selectedModel}" requires your own OpenRouter API key. ` +
-          "Please add it in Settings → API Integrations → OpenRouter API Key.",
+          "Please add it in Model Settings → OpenRouter API Key.",
       },
-      { status: 403 }
+      { status: 400 }
     );
   }
 
   if (knowledgeContext) {
-    if (!isPaidTier) {
-      return Response.json(
-        {
-          error:
-            "Chess Knowledge Cards are a paid feature. " +
-            "Please upgrade your plan at /pricing.",
-        },
-        { status: 403 }
-      );
-    }
-
     const contextBytes = new TextEncoder().encode(knowledgeContext).length;
     if (contextBytes > MAX_KNOWLEDGE_BYTES) {
       return Response.json(
@@ -157,50 +118,10 @@ export async function POST(req: Request) {
     }
   }
 
-  let resolvedModel = selectedModel;
-  let dailyLimitHit = false;
-
-
-  const isByoModel = BYO_MODELS.includes(selectedModel);
-  // The gift model (qwen3-coder-next) is free for every signed-in user and
-  // never subject to the daily AgineCloud budget — skip both the ":free"
-  // suffixing (it has no free variant on OpenRouter) and the cap check
-  // below, same as a BYO model.
-  const isGiftModel = selectedModel === GIFT_MODEL;
-
-  if (!isByoModel && !isGiftModel) {
-    if (isPaidTier && userId) {
-      const usage = await getDailyUsage(userId);
-      dailyLimitHit = isDailyLimitHit(usage);
-
-      if (dailyLimitHit && PREMIUM_MODELS.includes(selectedModel)) {
-        resolvedModel = personalOpenRouterKey ? selectedModel : FREE_FALLBACK_MODEL;
-      }
-    } else if (!isPaidTier) {
-      if (!selectedModel.endsWith(":free")) {
-        resolvedModel = selectedModel + ":free";
-      }
-    }
-  }
-
-  let lichessUsername: string | undefined;
-  if (userId) {
-    try {
-      const client = await clerkClient();
-      const user = await client.users.getUser(userId);
-      const raw = user.publicMetadata?.lichessUsername;
-      if (typeof raw === "string" && raw.trim()) {
-        lichessUsername = raw.trim();
-      }
-    } catch {
-      // Non-critical — agent still works without it
-    }
-  }
-
+  const resolvedModel = selectedModel;
   const requestContext = new RequestContext();
   requestContext.set("model", resolvedModel);
   requestContext.set("resolvedModel", resolvedModel);
-  requestContext.set("dailyLimitHit", dailyLimitHit);
   if (personalOpenRouterKey) {
     requestContext.set("personalOpenRouterKey", personalOpenRouterKey);
   }
@@ -211,13 +132,6 @@ export async function POST(req: Request) {
     requestContext.set("personalGeminiKey", personalGeminiKey);
   }
   const systemParts: string[] = [];
-
-  if (lichessUsername) {
-    systemParts.push(
-      "## Lichess Username",
-      `The user's Lichess username is "${lichessUsername}". Use this automatically when fetching their games, studies, or any Lichess data, do not ask them for their username.`
-    );
-  }
 
   if (knowledgeContext) {
     systemParts.push(
@@ -262,34 +176,8 @@ export async function POST(req: Request) {
     });
 
 
-    if (isPaidTier && userId && !isGiftModel) {
-      const capturedUserId = userId;
-      const capturedModel = resolvedModel;
-      stream.usage
-        .then((usage) => {
-          const cost = calculateCost(
-            capturedModel,
-            usage.inputTokens ?? 0,
-            usage.outputTokens ?? 0
-          );
-          const totalTokens =
-            (usage.inputTokens ?? 0) + (usage.outputTokens ?? 0);
-          return incrementDailyUsage(capturedUserId, totalTokens, cost);
-        })
-        .catch(() => {
-          // Usage unavailable — skip recording
-        });
-    }
-
-    const responseHeaders: Record<string, string> = {};
-    if (dailyLimitHit) {
-      responseHeaders["X-Daily-Limit-Hit"] = "true";
-      responseHeaders["X-Resolved-Model"] = resolvedModel;
-    }
-
     return createUIMessageStreamResponse({
       stream: toAISdkStream(stream, { from: "agent" }) as any,
-      headers: responseHeaders,
     });
   } catch (err: any) {
     const isMcpError =

@@ -5,7 +5,6 @@ import {
   Typography,
   Card,
   CardContent,
-  Button,
   Accordion,
   AccordionSummary,
   AccordionDetails,
@@ -18,7 +17,6 @@ import {
   Groups as CommunityIcon,
   School as LearnIcon,
   AttachMoney as CostIcon,
-  SupportAgent as SupportIcon,
 } from "@mui/icons-material";
 import { FAQ_ITEMS } from "@/libs/docs/helper";
 
@@ -35,7 +33,7 @@ const CATEGORIES = [
   },
   {
     key: "cost",
-    label: "Plans & Pricing",
+    label: "Usage & Costs",
     Icon: CostIcon,
   },
   {
@@ -67,13 +65,9 @@ export const renderFAQ = () => (
           About ChessAgine
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          ChessAgine is your friendly AI chess companion, a knowledgeable
-          chess buddy who's always available to chat, analyze and brainstorm positions, and
-          help you explore chess. It's not a formal coaching program; it's a
-          conversational partner that adapts to your curiosity. All chess tools
-          are free. Agine Chat gives you access to open souce AI
-          models included, with stronger premium models available on the paid
-          tier, with extended chess context.
+          ChessAgine is a free chess side project made for fun and maintained by jalpp. It is not
+          a company or formal coaching program. No account is required. Chat uses your own AI
+          provider API key, and provider charges may apply.
         </Typography>
       </CardContent>
     </Card>

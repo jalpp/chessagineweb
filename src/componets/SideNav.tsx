@@ -27,8 +27,6 @@ import {
   FaBook,
   FaDiscord,
 } from "react-icons/fa6";
-import { useClerk } from "@clerk/nextjs";
-import { SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
 import { ChatBubble, GitHub, QueryStats, SmartToy } from "@mui/icons-material";
 import { useNavigation } from "@/context/NavigationContext";
 import { useLichessGuard } from "@/context/LichessGuardContext";
@@ -122,9 +120,6 @@ function DesktopSideNav({
   pathname: string;
   onNavigate: (href: string, isExternal: boolean) => void;
 }) {
-
-  const { openSignIn } = useClerk();
-
   return (
     <Box
       component="nav"
@@ -185,28 +180,6 @@ function DesktopSideNav({
       </Box>
 
       <Divider flexItem sx={{ mt: 1, mb: 1.5, width: "60%" }} />
-      <SignedIn>
-        <UserButton />
-      </SignedIn>
-      <SignedOut>
-        <Tooltip title="Sign In" placement="right" arrow>
-          <Box
-            onClick={() => openSignIn()}
-            sx={{
-              cursor: "pointer",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: 0.5,
-              color: "text.secondary",
-              "&:hover": { opacity: 0.75 },
-              transition: "opacity 0.15s",
-            }}
-          >
-            <Typography sx={{ fontSize: "9px", lineHeight: 1, color: "text.secondary" }}>Sign In</Typography>
-          </Box>
-        </Tooltip>
-      </SignedOut>
     </Box>
   );
 }
@@ -215,7 +188,6 @@ export default function SideNav() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
-  const { openSignIn, openSignUp } = useClerk();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -253,7 +225,6 @@ export default function SideNav() {
               </Typography>
             </Box>
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <SignedIn><UserButton /></SignedIn>
               <IconButton color="inherit" onClick={() => setDrawerOpen(true)}>
                 <MenuIcon />
               </IconButton>
@@ -290,18 +261,6 @@ export default function SideNav() {
               ))}
             </List>
             <Divider sx={{ mt: 1 }} />
-            <SignedOut>
-              <Box sx={{ px: 2, py: 1.5, display: "flex", gap: 1 }}>
-                <Typography onClick={() => { openSignIn(); setDrawerOpen(false); }} sx={{ fontSize: "13px", cursor: "pointer", color: "primary.main" }}>Sign In</Typography>
-                <Typography sx={{ color: "text.disabled" }}>/</Typography>
-                <Typography onClick={() => { openSignUp(); setDrawerOpen(false); }} sx={{ fontSize: "13px", cursor: "pointer", color: "primary.main" }}>Sign Up</Typography>
-              </Box>
-            </SignedOut>
-            <SignedIn>
-              <Box sx={{ px: 2, py: 1.5 }}>
-                <UserButton />
-              </Box>
-            </SignedIn>
           </Box>
         </Drawer>
       </>

@@ -285,7 +285,7 @@ export default function PlayVsBotsPage() {
       Result: result || "*",
       Date: new Date().toISOString().split("T")[0],
       Event: "Play vs Bot",
-      Site: "https://www.chessagine.com/",
+      Site: "https://www.chessagine.xyz/",
       TimeControl: getActiveTimeControl().label,
     };
 

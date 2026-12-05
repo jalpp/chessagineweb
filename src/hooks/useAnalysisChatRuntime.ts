@@ -10,9 +10,9 @@ import {
   AnalysisChatContextInput,
   buildAnalysisChatContext,
 } from "@/libs/agine/chatContext";
+import { DEFAULT_MODEL } from "@/libs/agine/modelConstants";
 
 export interface UseAnalysisChatRuntimeOptions {
-  isPaidTier?: boolean;
   getKnowledgeContext?: () => string | null;
 }
 
@@ -27,7 +27,7 @@ export function useAnalysisChatRuntime(
   const optionsRef = useRef(options);
   optionsRef.current = options;
 
-  const [savedModel] = useLocalStorage<string>("selected-model", "openrouter/free");
+  const [savedModel] = useLocalStorage<string>("selected-model", DEFAULT_MODEL);
   const [lichessToken] = useLocalStorage<string>("lichess-token", "");
   const [chessboardmagicToken] = useLocalStorage<string>("chessboardmagic-token", "");
   const [openrouterToken] = useLocalStorage<string>("openrouter-token", "");
@@ -40,17 +40,17 @@ export function useAnalysisChatRuntime(
         api: "/api/chat",
         body: async () => {
           const boardContext = buildAnalysisChatContext(contextRef.current);
-          const { isPaidTier, getKnowledgeContext } = optionsRef.current;
-          const knowledgeContext = isPaidTier ? getKnowledgeContext?.() ?? null : null;
+          const { getKnowledgeContext } = optionsRef.current;
+          const knowledgeContext = getKnowledgeContext?.() ?? null;
           const tokens = {
             ...(lichessToken ? { lichessToken } : {}),
-            ...(isPaidTier && chessboardmagicToken ? { chessboardmagicToken } : {}),
-            ...(isPaidTier && openrouterToken ? { openrouterToken } : {}),
+            ...(chessboardmagicToken ? { chessboardmagicToken } : {}),
+            ...(openrouterToken ? { openrouterToken } : {}),
             ...(anthropicToken ? { anthropicToken } : {}),
             ...(geminiToken ? { geminiToken } : {}),
           };
           return {
-            apiSettings: { model: savedModel || "openrouter/free" },
+            apiSettings: { model: savedModel || DEFAULT_MODEL },
             panelMode: true,
             ...(boardContext ? { boardContext } : {}),
             ...(knowledgeContext ? { knowledgeContext } : {}),

@@ -1,7 +1,6 @@
 import { Box } from "@mui/material";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import SideNav from "@/componets/SideNav";
 import GlobalFooter from "@/componets/Globalfooter";
@@ -25,7 +24,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const BASE_URL = "https://www.chessagine.com";
+const BASE_URL = "https://www.chessagine.xyz";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -116,7 +115,7 @@ const jsonLd = {
   name: "ChessAgine",
   url: BASE_URL,
   description:
-    "Modern FOSS Chess analysis platform that has free game reviews, neural nets analysis and more",
+    "Modern Free FOSS Chess analysis platform that has free game reviews, neural nets analysis and more",
   applicationCategory: "GameApplication",
   operatingSystem: "Web",
   offers: {
@@ -137,9 +136,9 @@ const jsonLd = {
     "No installs – runs entirely in your browser",
   ],
   creator: {
-    "@type": "Organization",
-    name: "ChessAgine",
-    url: BASE_URL,
+    "@type": "Person",
+    name: "jalpp",
+    url: "https://github.com/jalpp",
   },
 };
 
@@ -149,7 +148,6 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider>
       <html lang="en">
         <head>
           <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -200,6 +198,5 @@ export default function RootLayout({
           </ThemeProvider>
         </body>
       </html>
-    </ClerkProvider>
   );
 }

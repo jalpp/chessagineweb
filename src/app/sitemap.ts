@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://www.chessagine.com";
+const BASE_URL = "https://www.chessagine.xyz";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -64,12 +64,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.8,
-    },
-    {
-      url: `${BASE_URL}/pricing`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
     },
     {
       url: `${BASE_URL}/privacy`,

@@ -19,12 +19,9 @@ import {
   Visibility as VisibilityIcon,
   VisibilityOff as VisibilityOffIcon,
   Delete as DeleteIcon,
-  Star as StarIcon,
-  Lock as LockIcon,
   CheckCircle as CheckCircleIcon,
 } from "@mui/icons-material";
 import { useLocalStorage } from "usehooks-ts";
-import { useAuth } from "@clerk/nextjs";
 import LichessConnectButton from "@/componets/lichess/LichessConnectButton";
 
 interface TokenFieldProps {
@@ -32,8 +29,6 @@ interface TokenFieldProps {
   description: React.ReactNode;
   storageKey: string;
   placeholder?: string;
-  disabled?: boolean;
-  disabledReason?: string;
 }
 
 const TokenField: React.FC<TokenFieldProps> = ({
@@ -41,8 +36,6 @@ const TokenField: React.FC<TokenFieldProps> = ({
   description,
   storageKey,
   placeholder = "Paste your token here",
-  disabled = false,
-  disabledReason,
 }) => {
   const [savedToken, setSavedToken] = useLocalStorage<string>(storageKey, "");
   const [tempToken, setTempToken] = useState(savedToken);
@@ -68,13 +61,13 @@ const TokenField: React.FC<TokenFieldProps> = ({
   const hasChanges = tempToken.trim() !== savedToken;
 
   return (
-    <Card variant="outlined" sx={{ mb: 2, opacity: disabled ? 0.65 : 1 }}>
+    <Card variant="outlined" sx={{ mb: 2 }}>
       <CardContent>
         <Box display="flex" alignItems="center" gap={1} mb={1}>
           <Typography variant="subtitle2" fontWeight={600}>
             {label}
           </Typography>
-          {isConfigured && !disabled && (
+          {isConfigured && (
             <Chip
               size="small"
               label="Connected"
@@ -83,26 +76,11 @@ const TokenField: React.FC<TokenFieldProps> = ({
               variant="outlined"
             />
           )}
-          {disabled && (
-            <Chip
-              size="small"
-              label="Paid Only"
-              color="default"
-              icon={<LockIcon />}
-              variant="outlined"
-            />
-          )}
         </Box>
 
         <Typography variant="caption" color="text.secondary" display="block" mb={2}>
           {description}
         </Typography>
-
-        {disabled && disabledReason && (
-          <Alert severity="info" sx={{ mb: 2, py: 0.5 }} icon={<LockIcon fontSize="small" />}>
-            <Typography variant="caption">{disabledReason}</Typography>
-          </Alert>
-        )}
 
         {saveSuccess && (
           <Alert severity="success" sx={{ mb: 2, py: 0.5 }}>
@@ -117,7 +95,6 @@ const TokenField: React.FC<TokenFieldProps> = ({
           placeholder={placeholder}
           value={tempToken}
           onChange={(e) => setTempToken(e.target.value)}
-          disabled={disabled}
           type={showToken ? "text" : "password"}
           InputProps={{
             endAdornment: (
@@ -125,7 +102,6 @@ const TokenField: React.FC<TokenFieldProps> = ({
                 <IconButton
                   size="small"
                   onClick={() => setShowToken((v) => !v)}
-                  disabled={disabled}
                   edge="end"
                 >
                   {showToken ? (
@@ -148,7 +124,6 @@ const TokenField: React.FC<TokenFieldProps> = ({
               color="error"
               startIcon={<DeleteIcon />}
               onClick={handleClear}
-              disabled={disabled}
             >
               Clear
             </Button>
@@ -158,7 +133,7 @@ const TokenField: React.FC<TokenFieldProps> = ({
             variant="contained"
             startIcon={<SaveIcon />}
             onClick={handleSave}
-            disabled={disabled || !hasChanges}
+            disabled={!hasChanges}
           >
             Save
           </Button>
@@ -169,10 +144,7 @@ const TokenField: React.FC<TokenFieldProps> = ({
 };
 
 const IntegrationSettings: React.FC<{ lichessOnly?: boolean }> = ({ lichessOnly = false }) => {
-  const { isSignedIn, has } = useAuth();
-  const isPaidTier = has?.({ plan: "paid_tier" }) ?? false;
-
-  // When lichessOnly=true, render just the Lichess connect button (no header, no paid section)
+  // When lichessOnly=true, render just the Lichess connect button.
   if (lichessOnly) {
     return <LichessConnectButton />;
   }
@@ -183,13 +155,12 @@ const IntegrationSettings: React.FC<{ lichessOnly?: boolean }> = ({ lichessOnly 
         API Integrations
       </Typography>
       <Typography variant="body2" color="text.secondary" mb={3}>
-        Connect your personal accounts to unlock personalized chess analysis. Tokens are stored
-        locally in your browser and sent securely with each request.
+        API keys are saved in this browser and included with chat requests. ChessAgine forwards
+        requests to the provider you select; provider charges and terms apply.
       </Typography>
 
-      {/* ── Free section: Lichess (available to everyone) ── */}
       <Typography variant="overline" color="text.secondary" display="block" mb={1}>
-        Free Features
+        Chess Integrations
       </Typography>
 
       <Card variant="outlined" sx={{ mb: 2 }}>
@@ -209,41 +180,18 @@ const IntegrationSettings: React.FC<{ lichessOnly?: boolean }> = ({ lichessOnly 
         </CardContent>
       </Card>
 
-      {/* ── Paid section ── */}
       <Divider sx={{ my: 3 }} />
 
-      {!isSignedIn ? (
-        <Alert severity="info" sx={{ mt: 1 }}>
-          <Typography variant="body2" fontWeight={600} gutterBottom>Sign in for API integrations & BYO-key models</Typography>
-          <Typography variant="caption" color="text.secondary">
-            Create a free ChessAgine account to connect ChessboardMagic, bring your own API keys,
-            and (on the paid tier) unlock AgineCloud premium models.
-          </Typography>
-        </Alert>
-      ) : (
-      <React.Fragment>
       <Box display="flex" alignItems="center" gap={1} mb={1}>
         <Typography variant="overline" color="text.secondary">
-          BYO API Keys & Integrations
+          AI Provider API Keys
         </Typography>
-        <Chip size="small" label="Free & Paid" color="success" variant="outlined" sx={{ fontSize: "0.6rem", height: 18 }} />
       </Box>
 
       <Typography variant="body2" color="text.secondary" mb={2}>
-        Bring your own keys on any tier — free or paid. Paste your ChessboardMagic token or your
-        own Anthropic / Gemini / OpenRouter API key below to unlock the matching BYO-key models
-        with your own credits, no AgineCloud quota used.
+        Add a key for the model provider you want to use. Keys stay in local browser storage until
+        you clear them, and are sent with chat requests so the selected provider can process them.
       </Typography>
-
-      {!isPaidTier && (
-        <Alert severity="info" icon={<StarIcon />} sx={{ mb: 2 }}>
-          <Typography variant="caption">
-            BYO-key models work on the free tier too. Upgrading to paid additionally unlocks
-            AgineCloud premium models (Claude Sonnet, Gemini, Qwen, Llama, GPT-5.6) without
-            needing your own key.
-          </Typography>
-        </Alert>
-      )}
 
       <TokenField
         label="ChessboardMagic API Token"
@@ -300,9 +248,7 @@ const IntegrationSettings: React.FC<{ lichessOnly?: boolean }> = ({ lichessOnly 
             >
               OpenRouter API key
             </Link>{" "}
-            to use <strong>GPT-5.6 Sol</strong> and continue using your chosen model after your
-            daily AgineCloud quota is hit. Required to select the <em>openai/gpt-5.6-sol</em>{" "}
-            model.
+            to use OpenRouter models, including <em>openai/gpt-5.6-sol</em>.
           </>
         }
       />
@@ -310,11 +256,10 @@ const IntegrationSettings: React.FC<{ lichessOnly?: boolean }> = ({ lichessOnly 
       <Divider sx={{ my: 3 }} />
 
       <Typography variant="overline" color="text.secondary" display="block" mb={1}>
-        BYO Key Models — Use Your Own API Credits
+        API Keys by Provider
       </Typography>
       <Typography variant="body2" color="text.secondary" mb={2}>
-        Use Claude, Gemini, and GPT-5.6 directly via your own API accounts — no AgineCloud
-        credits consumed. Keys are stored only in your browser.
+        These models use your own provider account. Check that provider's rates before chatting.
       </Typography>
 
       <TokenField
@@ -333,8 +278,7 @@ const IntegrationSettings: React.FC<{ lichessOnly?: boolean }> = ({ lichessOnly 
               Anthropic API key
             </Link>{" "}
             to use <strong>claude-opus-4-8</strong>, <strong>claude-sonnet-5</strong>, and{" "}
-            <strong>claude-haiku-4-5</strong> models directly via the Anthropic API. Requests
-            go straight to Anthropic, billed to your account.
+            <strong>claude-haiku-4-5</strong> models directly via the Anthropic API.             Requests are forwarded to Anthropic, billed to your account.
           </>
         }
       />
@@ -355,13 +299,11 @@ const IntegrationSettings: React.FC<{ lichessOnly?: boolean }> = ({ lichessOnly 
               Google AI Studio API key
             </Link>{" "}
             to use <strong>gemini-3.1-pro</strong>, <strong>gemini-3.6-flash</strong>, and
-            other Gemini models directly via the Google AI API. Requests go straight to
+            other Gemini models directly via the Google AI API. Requests are forwarded to
             Google, billed to your account.
           </>
         }
       />
-      </React.Fragment>
-      )}
     </Box>
   );
 };

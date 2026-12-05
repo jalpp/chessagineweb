@@ -9,8 +9,8 @@
  *
  * @/context/ThemeContext and @/context/KnowledgeContext are mocked
  * rather than rendered for real: the real ThemeProvider does its own
- * localStorage/MUI-theme/settings-fetch dance that's orthogonal to what
- * this file tests, and the real KnowledgeProvider hits /api/knowledge-cards
+ * localStorage/MUI-theme dance that's orthogonal to what this file tests, and
+ * the real KnowledgeProvider loads IndexedDB cards
  * on mount. Mocking both keeps these tests focused on AnalysisChatPanel's
  * own behavior instead of re-testing those providers.
  */
@@ -22,11 +22,6 @@ import "@testing-library/jest-dom";
 import { buildTextResponse } from "./helpers";
 import AnalysisChatPanel from "@/componets/chat/AnalysisChatPanel";
 import { chatThemeVars } from "@/libs/setting/helper";
-
-jest.mock("@clerk/nextjs", () => ({
-  useAuth: jest.fn(),
-  useClerk: jest.fn(),
-}));
 
 jest.mock("@/componets/tabs/ModelSetting", () => ({
   __esModule: true,
@@ -49,8 +44,6 @@ jest.mock("@/context/KnowledgeContext", () => ({
 }));
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const { useAuth, useClerk } = require("@clerk/nextjs");
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 const { useTheme } = require("@/context/ThemeContext");
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { useKnowledge } = require("@/context/KnowledgeContext");
@@ -69,7 +62,7 @@ function mockFetchOnce(handler: (url: string, init: any) => Response) {
 }
 
 /** Fetch mock that only answers /api/chat — anything else 404s, so a stray
- *  call to e.g. /api/usage or /api/settings fails loudly instead of being
+ *  call to another endpoint fails loudly instead of being
  *  silently absorbed by a catch-all mock. */
 function mockChatFetch(reply: () => Response) {
   return mockFetchOnce((url) => {
@@ -80,8 +73,6 @@ function mockChatFetch(reply: () => Response) {
 
 beforeEach(() => {
   window.localStorage.clear();
-  (useAuth as jest.Mock).mockReturnValue({ isSignedIn: true });
-  (useClerk as jest.Mock).mockReturnValue({ openSignIn: jest.fn() });
   (useTheme as jest.Mock).mockReturnValue({ currentTheme: "dark", setTheme: jest.fn() });
   (useKnowledge as jest.Mock).mockReturnValue(noKnowledge);
 });
@@ -90,12 +81,11 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-it("shows a sign-in gate and no composer when signed out", () => {
-  (useAuth as jest.Mock).mockReturnValue({ isSignedIn: false });
+it("allows guest users to chat without a sign-in gate", () => {
   render(<AnalysisChatPanel mode="position" fen={START_FEN} />);
 
-  expect(screen.getByText(/sign in to chat with agine/i)).toBeInTheDocument();
-  expect(screen.queryByPlaceholderText(/ask agine about this/i)).not.toBeInTheDocument();
+  expect(screen.getByText(/guest chat/i)).toBeInTheDocument();
+  expect(screen.getByPlaceholderText(/ask agine about this/i)).toBeInTheDocument();
 });
 
 it("shows the same 'Agine can make mistakes' disclaimer as the standalone chat page on the empty thread", async () => {
@@ -245,58 +235,9 @@ describe("theme adaptation", () => {
   });
 });
 
-describe("usage progress (paid tier parity with the chat page)", () => {
-  beforeEach(() => {
-    (useAuth as jest.Mock).mockReturnValue({ isSignedIn: true, has: () => true });
-  });
-
-  it("shows the daily usage bar for paid-tier users", async () => {
-    mockFetchOnce((url) => {
-      if (url.includes("/api/usage")) {
-        return new Response(
-          JSON.stringify({ tokens: 500, costUSD: 1.5, limitHit: false, warning: false, budgetUSD: 5 }),
-          { status: 200, headers: { "content-type": "application/json" } },
-        );
-      }
-      return new Response("not mocked", { status: 404 });
-    });
-
-    render(<AnalysisChatPanel mode="position" fen={START_FEN} />);
-
-    await waitFor(() => {
-      expect(screen.getByText(/30% daily/i)).toBeInTheDocument();
-    });
-  });
-
-  it("shows a limit-hit message once the daily budget is exhausted", async () => {
-    mockFetchOnce((url) => {
-      if (url.includes("/api/usage")) {
-        return new Response(
-          JSON.stringify({ tokens: 900, costUSD: 5, limitHit: true, warning: true, budgetUSD: 5 }),
-          { status: 200, headers: { "content-type": "application/json" } },
-        );
-      }
-      return new Response("not mocked", { status: 404 });
-    });
-
-    render(<AnalysisChatPanel mode="position" fen={START_FEN} />);
-
-    await waitFor(() => {
-      expect(screen.getByText(/daily limit reached/i)).toBeInTheDocument();
-    });
-  });
-
-  it("does not show the usage bar for free-tier users", () => {
-    (useAuth as jest.Mock).mockReturnValue({ isSignedIn: true, has: () => false });
-    render(<AnalysisChatPanel mode="position" fen={START_FEN} />);
-    expect(screen.queryByText(/% daily/i)).not.toBeInTheDocument();
-  });
-});
-
-describe("knowledge card picker (paid tier parity with the chat page)", () => {
-  it("shows the knowledge icon with a selection badge for paid-tier users, and opens the picker on click", async () => {
+describe("guest knowledge cards", () => {
+  it("shows the knowledge icon and opens the picker for guest users", async () => {
     const user = userEvent.setup();
-    (useAuth as jest.Mock).mockReturnValue({ isSignedIn: true, has: () => true });
     (useKnowledge as jest.Mock).mockReturnValue({
       selectedIds: new Set(["card-1", "card-2"]),
       buildKnowledgeContext: () => "card 1 content\n\ncard 2 content",
@@ -311,9 +252,8 @@ describe("knowledge card picker (paid tier parity with the chat page)", () => {
     expect(screen.getByTestId("knowledge-panel")).toBeInTheDocument();
   });
 
-  it("sends selected knowledge card content as knowledgeContext for paid-tier users", async () => {
+  it("sends selected knowledge card content as chat context for guest users", async () => {
     const user = userEvent.setup();
-    (useAuth as jest.Mock).mockReturnValue({ isSignedIn: true, has: () => true });
     (useKnowledge as jest.Mock).mockReturnValue({
       selectedIds: new Set(["card-1"]),
       buildKnowledgeContext: () => "The Sicilian Defense: 1.e4 c5, sharp and combative.",
@@ -333,34 +273,5 @@ describe("knowledge card picker (paid tier parity with the chat page)", () => {
     const chatCall = fetchMock.mock.calls.find(([url]) => String(url).includes("/api/chat"))!;
     const body = JSON.parse(chatCall[1].body as string);
     expect(body.knowledgeContext).toContain("Sicilian Defense");
-  });  it("does not show the knowledge icon for free-tier users", () => {
-    (useAuth as jest.Mock).mockReturnValue({ isSignedIn: true, has: () => false });
-    (useKnowledge as jest.Mock).mockReturnValue({
-      selectedIds: new Set(["card-1"]),
-      buildKnowledgeContext: () => "should not be used on free tier",
-    });
-    render(<AnalysisChatPanel mode="position" fen={START_FEN} />);
-    expect(screen.queryByRole("button", { name: /chess knowledge cards/i })).not.toBeInTheDocument();
-  });
-
-  it("does not send knowledgeContext for free-tier users even if cards are selected", async () => {
-    const user = userEvent.setup();
-    (useAuth as jest.Mock).mockReturnValue({ isSignedIn: true, has: () => false });
-    (useKnowledge as jest.Mock).mockReturnValue({
-      selectedIds: new Set(["card-1"]),
-      buildKnowledgeContext: () => "should not be sent on free tier",
-    });
-    const fetchMock = mockChatFetch(() => buildTextResponse("Sure, here's an idea."));
-
-    render(<AnalysisChatPanel mode="position" fen={START_FEN} />);
-    const input = screen.getByPlaceholderText(/ask agine about this/i);
-    await user.click(input);
-    await user.type(input, "what should I play?");
-    await user.keyboard("{Enter}");
-
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    const [, init] = fetchMock.mock.calls[0];
-    const body = JSON.parse(init.body as string);
-    expect(body.knowledgeContext).toBeUndefined();
   });
 });

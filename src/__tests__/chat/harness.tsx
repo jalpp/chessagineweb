@@ -12,6 +12,7 @@ import {
   useChatRuntime,
   AssistantChatTransport,
 } from "@assistant-ui/react-ai-sdk";
+import { DEFAULT_MODEL } from "@/libs/agine/modelConstants";
 
 const GenericToolFallback: ToolCallMessagePartComponent = ({
   toolName,
@@ -34,7 +35,7 @@ export function ChatHarness({ body, api = "/api/chat" }: ChatHarnessProps) {
   const runtime = useChatRuntime({
     transport: new AssistantChatTransport({
       api,
-      body: body ?? (() => ({ apiSettings: { model: "openrouter/free" } })),
+      body: body ?? (() => ({ apiSettings: { model: DEFAULT_MODEL } })),
     }),
   });
 

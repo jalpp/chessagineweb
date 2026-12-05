@@ -63,10 +63,6 @@ export default function LichessConnectButton() {
         await revokeLichessToken(token);
       }
       clearLichessCredentials();
-      // Also clear from Clerk metadata
-      await fetch("/api/lichess/sync-metadata", { method: "DELETE" }).catch(
-        () => {}
-      );
       setToken("");
       setUsername("");
     } catch (err) {

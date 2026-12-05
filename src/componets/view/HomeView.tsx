@@ -23,7 +23,6 @@ import ExtensionIcon from "@mui/icons-material/Extension";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import SportsEsportsIcon from "@mui/icons-material/SportsEsports";
 import QueryStatsIcon from "@mui/icons-material/QueryStats";
-import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { useLocalStorage } from "usehooks-ts";
 import { ChatBubble } from "@mui/icons-material";
@@ -169,7 +168,7 @@ const features: {
     icon: HelpOutlineIcon,
     title: "Documentation",
     description:
-      "Learn how to use ChessAgine and configure your own instance and learn about AgineCloud.",
+      "Learn how to use ChessAgine and configure guest chat with your own API key.",
     path: "/docs",
     colorKey: "info",
   },
@@ -381,7 +380,6 @@ function FeatureCard({
 // ─── Main export (no ThemeProvider wrapper — uses layout.tsx theme) ──────────
 
 export default function HomeView() {
-  const { user } = useUser();
   const router = useRouter();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -506,7 +504,7 @@ export default function HomeView() {
                   mb: 1,
                 }}
               >
-                Welcome back, {user?.firstName ?? "Chess Player"}!
+                Welcome to ChessAgine!
               </Typography>
               <Typography
                 variant="body1"

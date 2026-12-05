@@ -152,7 +152,7 @@ export default function LichessPlayClient() {
     pendingHref, confirmNavigation, cancelNavigation,
   } = useLichessGuard();
 
-  // ── Lichess credentials (localStorage, no Clerk required) ────────────────
+  // ── Lichess credentials (localStorage) ──────────────────────────────────
   const [token,          setToken]          = useState("");
   const [username,       setUsername]       = useState("");
   const [connectLoading, setConnectLoading] = useState(false);

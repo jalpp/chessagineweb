@@ -33,7 +33,7 @@ async function resolveMastraModel(model: unknown, requestContext: RequestContext
   return resolveModelConfig(model as any, requestContext) as any;
 }
 
-export async function createAgineCloudModel(requestContext: RequestContext) {
+export async function createUserKeyModel(requestContext: RequestContext) {
   const raw = (requestContext.get("model") as string) ?? "";
   const modelName = raw.replace(/^\"|\"$/g, "");
 
@@ -43,7 +43,6 @@ export async function createAgineCloudModel(requestContext: RequestContext) {
   const personalAnthropicKey = requestContext.get("personalAnthropicKey") as string | undefined;
   const personalGeminiKey = requestContext.get("personalGeminiKey") as string | undefined;
   const personalOpenRouterKey = requestContext.get("personalOpenRouterKey") as string | undefined;
-  const dailyLimitHit = requestContext.get("dailyLimitHit") as boolean | undefined;
 
   if (BYO_ANTHROPIC_MODELS.includes(resolvedName) && personalAnthropicKey) {
     const anthropic = createAnthropic({ apiKey: personalAnthropicKey });
@@ -61,23 +60,7 @@ export async function createAgineCloudModel(requestContext: RequestContext) {
     return resolveMastraModel(openRouterByo(fixedName), requestContext);
   }
 
-  const presetSlug = "@preset/chessagine";
-
-  const apiKey = (personalOpenRouterKey && dailyLimitHit)
-    ? personalOpenRouterKey
-    : process.env.AGINE_KEY;
-
-  const openRouter = createOpenRouter({ apiKey });
-
-  if (!modelName) {
-    return resolveMastraModel(openRouter(`openrouter/auto${presetSlug}`), requestContext);
-  }
-
-  const routerModel = (personalOpenRouterKey && dailyLimitHit)
-    ? resolvedName
-    : resolvedName + presetSlug;
-
-  return resolveMastraModel(openRouter(routerModel), requestContext);
+  throw new Error(`The selected model "${resolvedName}" requires its matching personal API key.`);
 }
 
 function buildInstructions(requestContext: RequestContext): string {
@@ -173,7 +156,7 @@ export async function createChessAgineAgent(
     name: "ChessAgine",
     instructions: ({ requestContext }) =>
       buildInstructions(requestContext) + (toolMode === "panel" ? PANEL_MODE_INSTRUCTIONS : ""),
-    model: ({ requestContext }) => createAgineCloudModel(requestContext),
+    model: ({ requestContext }) => createUserKeyModel(requestContext),
     tools,
     inputProcessors: [unicodeNormalizer, toolSearchProcessor],
     errorProcessors: [prefillErrorHandler],
@@ -185,7 +168,7 @@ export const chessAgine = new Agent({
   id: "chessagine-agent",
   name: "ChessAgine",
   instructions: ({ requestContext }) => buildInstructions(requestContext),
-  model: ({ requestContext }) => createAgineCloudModel(requestContext),
+  model: ({ requestContext }) => createUserKeyModel(requestContext),
   tools: () => buildPinnedTools(),
   inputProcessors: async () => [unicodeNormalizer, await buildToolSearchProcessor()],
   errorProcessors: [prefillErrorHandler],

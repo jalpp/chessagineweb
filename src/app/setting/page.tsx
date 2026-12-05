@@ -3,7 +3,7 @@
 import { usePageReady } from "@/hooks/usePageReady";
 import {
   Box, Button, Container, Paper, Typography, Stack,
-  Select, MenuItem, FormControl, Switch, Slider, Alert,
+  Select, MenuItem, FormControl, Switch, Slider,
   Tooltip,
 } from "@mui/material";
 import {
@@ -16,8 +16,6 @@ import {
   SmartToy as ModelIcon,
   CheckCircle as CheckIcon,
 } from "@mui/icons-material";
-import { useAuth, useClerk } from "@clerk/nextjs";
-import { SignIn } from "@clerk/nextjs";
 import { useSettings } from "@/context/SettingContext";
 import { useTheme as useAppTheme, ThemeType } from "@/context/ThemeContext";
 import { BOARD_THEMES, PIECE_STYLE_TYPES, is3DSet } from "@/libs/setting/helper";
@@ -375,8 +373,6 @@ function SettingRow({ label, description, children }: {
 // ─── Main page ────────────────────────────────────────────────────────────────
 export default function SettingsPage() {
   usePageReady();
-  const { isSignedIn } = useAuth();
-  const {openSignIn} = useClerk(); 
   const { currentTheme, setTheme } = useAppTheme();
 
   const {
@@ -396,7 +392,7 @@ export default function SettingsPage() {
           <Typography variant="h4" fontWeight={800} gutterBottom>Settings</Typography>
           <Typography variant="body2" color="text.secondary">
             Configure ChessAgine to your preferences. Board and engine settings apply everywhere across the app.
-            {isSignedIn ? " Your settings sync across devices." : " Settings are stored locally in your browser."}
+            {" Settings are stored locally in your browser."}
           </Typography>
         </Box>
 
@@ -595,29 +591,11 @@ export default function SettingsPage() {
           </Paper>
 
           {/* ── 8. AI Model & API Keys ── */}
-          {isSignedIn ? (
-            <Paper elevation={2} sx={{ p: 3, borderRadius: 3 }}>
-              <Section icon={<ModelIcon />} title="AI Model & API Keys">
-                <ModelSetting />
-              </Section>
-            </Paper>
-          ) : (
-            <Paper elevation={2} sx={{ p: 3, borderRadius: 3 }}>
-              <Section icon={<ModelIcon />} title="AI Model & API Keys">
-                <Alert severity="info" sx={{ mb: 3 }}>
-                  <Typography variant="body2" fontWeight={600} gutterBottom>Sign in to configure AI models</Typography>
-                  <Typography variant="caption">
-                    Create a free ChessAgine account to choose your AI model, configure BYO API keys (Claude, Gemini, GPT), and sync settings across devices.
-                  </Typography>
-                </Alert>
-                <Box display="flex" justifyContent="center">
-                  <Button variant="contained" onClick={() => openSignIn()}>
-                    Sign in
-                  </Button>
-                </Box>
-              </Section>
-            </Paper>
-          )}
+          <Paper elevation={2} sx={{ p: 3, borderRadius: 3 }}>
+            <Section icon={<ModelIcon />} title="AI Model & API Keys">
+              <ModelSetting />
+            </Section>
+          </Paper>
 
         </Stack>
       </Container>

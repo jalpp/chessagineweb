@@ -8,17 +8,13 @@ import {
   ListItemText,
   ListItemIcon,
   Paper,
-  Chip,
 } from "@mui/material";
 import {
-  Security as SecurityIcon,
-  Star as StarIcon,
   Cloud as CloudIcon,
   Psychology as PsychologyIcon,
   Extension as ExtensionIcon,
-  Lock as LockIcon,
+  Key as KeyIcon,
 } from "@mui/icons-material";
-import { PREMIUM_MODELS, FREE_TIER_MODELS } from "@/libs/agine/modelConstants";
 
 export const renderHeader = () => (
   <>
@@ -28,7 +24,11 @@ export const renderHeader = () => (
       </Typography>
       <Typography variant="h6" color="text.secondary">
         Your AI-powered chess companion, brainstorm chess positions, review games,
-        explore openings, and bouch ideas about chess!
+        explore openings, and bounce ideas about chess!
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+        ChessAgine is a free side project made for fun and maintained by jalpp. No account is
+        needed. Agine Chat uses API keys you provide, and your AI provider may charge for usage.
       </Typography>
     </Paper>
 
@@ -43,53 +43,28 @@ export const renderHeader = () => (
           <Box display="flex" alignItems="center" gap={1} mb={2}>
             <CloudIcon color="primary" />
             <Typography variant="h6" fontWeight={600}>
-              Free Plan
+              Free Chess Tools
             </Typography>
           </Box>
           <Typography variant="body2" color="text.secondary" mb={2}>
-            All chess tools are free. Agine Chat on free tier includes the gift model —
-            qwen/qwen3-coder-next, free with no daily cap — plus the random openrouter/free
-            router, and support for your own Anthropic/Gemini/OpenRouter API key — no paid plan
-            required.
+            Use all chess features without signing in or paying ChessAgine. Game reviews, settings,
+            and Knowledge Cards are saved locally in your browser.
           </Typography>
-          <Box display="flex" flexWrap="wrap" gap={0.75}>
-            {FREE_TIER_MODELS.map((m) => (
-              <Chip
-                key={m}
-                label={m}
-                size="small"
-                variant="outlined"
-                sx={{ fontFamily: "monospace", fontSize: "0.7rem" }}
-              />
-            ))}
-          </Box>
         </CardContent>
       </Card>
 
       <Card variant="outlined" sx={{ borderColor: "primary.main" }}>
         <CardContent>
           <Box display="flex" alignItems="center" gap={1} mb={2}>
-            <StarIcon color="primary" />
+            <KeyIcon color="primary" />
             <Typography variant="h6" fontWeight={600}>
-              Paid Tier
+              Guest AI Chat
             </Typography>
           </Box>
           <Typography variant="body2" color="text.secondary" mb={2}>
-            Unlock premium models with more tool calls, extended chess
-            context, and dedicated resources.
+            Choose an OpenRouter, Anthropic, or Google Gemini model and paste your own API key in
+            Model Settings. Provider usage and billing are handled by that provider.
           </Typography>
-          <Box display="flex" flexWrap="wrap" gap={0.75}>
-            {PREMIUM_MODELS.map((m) => (
-              <Chip
-                key={m}
-                label={m}
-                size="small"
-                color="primary"
-                variant="outlined"
-                sx={{ fontFamily: "monospace", fontSize: "0.7rem" }}
-              />
-            ))}
-          </Box>
         </CardContent>
       </Card>
     </Box>
@@ -111,11 +86,11 @@ export const renderHeader = () => (
           </ListItem>
           <ListItem disableGutters>
             <ListItemIcon sx={{ minWidth: 36 }}>
-              <CloudIcon color="success" />
+              <KeyIcon color="success" />
             </ListItemIcon>
             <ListItemText
-              primary="Agine Chat with community models"
-              secondary="Sign in and start chatting immediately, to chat with small LLMs about chess."
+              primary="Agine Chat with your own API key"
+              secondary="No ChessAgine account is needed. Add a provider key in Model Settings to chat."
             />
           </ListItem>
           <ListItem disableGutters>
@@ -123,22 +98,22 @@ export const renderHeader = () => (
               <PsychologyIcon color="primary" />
             </ListItemIcon>
             <ListItemText
-              primary="Use Premium models with paid tier"
-              secondary="Stronger models, more tool calls per session, deeper chess context window, dedicated infrastructure."
+              primary="Choose your own AI provider"
+              secondary="Provider rates and terms apply to your use of your API key."
             />
           </ListItem>
           <ListItem disableGutters>
             <ListItemIcon sx={{ minWidth: 36 }}>
-              <LockIcon color="success" />
+              <PsychologyIcon color="success" />
             </ListItemIcon>
             <ListItemText
-              primary="Privacy & Security"
-              secondary="Conversations are session-only. ChessAgine never stores any chat messages on servers."
+              primary="Browser-local data"
+              secondary="Settings, saved games, and Knowledge Cards stay in your browser and are not synced."
             />
           </ListItem>
           <ListItem disableGutters>
             <ListItemIcon sx={{ minWidth: 36 }}>
-              <SecurityIcon color="success" />
+              <ExtensionIcon color="success" />
             </ListItemIcon>
             <ListItemText
               primary="Open source"

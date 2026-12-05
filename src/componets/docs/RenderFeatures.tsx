@@ -40,20 +40,20 @@ const FEATURES: FeatureDetail[] = [
     name: "Agine Chat",
     icon: <ChatIcon />,
     description:
-      "Interactive AI-powered chess companion for learning and analysis. Free models available on all accounts; premium models on paid tier.",
+      "Interactive AI-powered chess companion for learning and analysis. No account is required; add your own provider API key to chat.",
     capabilities: [
       "Stockfish engine integration for precise move evaluation",
       "Position-specific analysis from the board to brainstorm ideas",
       "Call external chess engines like Stockfish and Maia on demand",
       "PGN game review via chat",
-      "access your opening repertoire via Lichess Study and ChessBoardMagic integration",
-      "Free tier: qwen/qwen3-coder-next gift model (no daily cap) + random smaller models",
-      "Paid tier: 5 premium models + more tool calls + extended chess context",
+      "Access your opening repertoire via Lichess Study and ChessBoardMagic integration",
+      "Use OpenRouter, Anthropic, or Gemini models with your own API key",
+      "Create local Knowledge Cards to provide chat with your own reference material",
     ],
     highlights: [
-      "No setup — start chatting instantly",
-      "Paid tier unlocks Gemini Pro, Claude Sonnet, Nemotron, Llama & GPT-5.6",
-      "Paid tier unlocks external integrations like Chessboardmagic and using personal OpenRouter account"
+      "No ChessAgine account or subscription required",
+      "AI provider pricing and terms apply to API key usage",
+      "Chat requests are sent through the ChessAgine server to the selected provider"
     ],
   },
   {

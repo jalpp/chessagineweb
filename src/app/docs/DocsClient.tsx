@@ -10,7 +10,6 @@ import {
   Tabs,
   CssBaseline,
 } from "@mui/material";
-import { PricingTable } from "@clerk/nextjs";
 
 import { TabPanel } from "@/componets/tabs/tab";
 import { renderFAQ } from "@/componets/docs/RenderFaq";
@@ -18,7 +17,7 @@ import { renderHeader } from "@/componets/docs/RenderChessAgineHeader";
 import { renderFeatures } from "@/componets/docs/RenderFeatures";
 import MCPdocs from "@/componets/docs/RenderMCPDocs";
 
-const TABS = ["Features", "FAQ", "Pricing", "ChessAgine MCP"];
+const TABS = ["Features", "FAQ", "ChessAgine MCP"];
 
 
 
@@ -61,26 +60,6 @@ const ChessAgineDocumentation = () => {
           </TabPanel>
 
           <TabPanel value={selectedTab} index={2}>
-            <Box mb={3}>
-              <Typography variant="h4" fontWeight={700} gutterBottom>
-                Pricing
-              </Typography>
-            </Box>
-            
-            <PricingTable newSubscriptionRedirectUrl="/chat" />
-
-            <Box textAlign="center" mt={3}>
-              <Typography variant="caption" color="text.secondary">
-                Free tier includes the gift model (qwen/qwen3-coder-next — free, no daily cap)
-                and the random openrouter/free router, plus support for your own
-                Anthropic/Gemini/OpenRouter API key. Paid tier additionally unlocks AgineCloud
-                premium models with a daily usage cap.
-              </Typography>
-            </Box>
-          </TabPanel>
-
-          {/* MCP */}
-          <TabPanel value={selectedTab} index={3}>
             <MCPdocs />
           </TabPanel>
 

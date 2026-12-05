@@ -1,7 +1,6 @@
 "use client";
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { ThemeProvider as MuiThemeProvider } from '@mui/material';
-import { useAuth } from '@clerk/nextjs';
 import { 
   agineTheme, 
   darkGreyTheme, 
@@ -81,28 +80,12 @@ function readThemeFromStorage(): ThemeType | null {
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   const [currentTheme, setCurrentTheme] = useState<ThemeType>('dark');
   const [mounted, setMounted] = useState(false);
-  const { isSignedIn } = useAuth();
 
-  // Read from localStorage on mount (handles both JSON and legacy raw values)
   useEffect(() => {
     setMounted(true);
     const saved = readThemeFromStorage();
     if (saved) setCurrentTheme(saved);
   }, []);
-
-  // Sync from DB once on sign-in
-  useEffect(() => {
-    if (!isSignedIn) return;
-    fetch('/api/settings')
-      .then((r) => r.json())
-      .then((d: { app_theme?: string } | null) => {
-        if (d?.app_theme && themeMap[d.app_theme as ThemeType]) {
-          const theme = d.app_theme as ThemeType;
-          setCurrentTheme(theme);
-        }
-      })
-      .catch(() => {});
-  }, [isSignedIn]);
 
   const setTheme = (theme: ThemeType) => {
     setCurrentTheme(theme);
@@ -116,14 +99,6 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
         storageArea: localStorage,
       })
     );
-
-    if (isSignedIn) {
-      fetch('/api/settings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ app_theme: theme }),
-      }).catch(() => {});
-    }
   };
 
   const theme = themeMap[currentTheme] ?? themeMap['dark'];

@@ -137,7 +137,7 @@ const NNEDBDocs: React.FC = () => {
     setExpanded(isExp ? panel : false);
 
   // ── Code examples ──────────────────────────────────────────────────────────
-  const analyzeRequestLeela = `POST https://www.chessagine.com/api/nn
+  const analyzeRequestLeela = `POST https://www.chessagine.xyz/api/nn
 Content-Type: application/json
 
 {
@@ -238,7 +238,7 @@ Content-Type: application/json
   }
 }`;
 
-  const batchRequest = `POST https://www.chessagine.com/api/nn
+  const batchRequest = `POST https://www.chessagine.xyz/api/nn
 Content-Type: application/json
 
 {
@@ -318,7 +318,7 @@ Content-Type: application/json
         <Typography variant="overline" color="text.secondary" display="block" gutterBottom>
           Base URL
         </Typography>
-        <CodeBlock code="https://www.chessagine.com/api/nn" />
+        <CodeBlock code="https://www.chessagine.xyz/api/nn" />
         <Alert severity="info">
           All requests must be <strong>POST</strong> with{" "}
           <code>Content-Type: application/json</code>. The <code>endpoint</code> field in the

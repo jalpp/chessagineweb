@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/lichess/callback", "/setting"],
       },
     ],
-    sitemap: "https://www.chessagine.com/sitemap.xml",
+    sitemap: "https://www.chessagine.xyz/sitemap.xml",
   };
 }
