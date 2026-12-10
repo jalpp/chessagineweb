@@ -3,7 +3,7 @@
 
 ChessAgine by @jalpp
 
-ChessAgine is a free chess side project made for fun and maintained by jalpp; it is not a company. No account is needed to use the app. Agine Chat requires your own supported AI provider API key, and provider charges may apply.
+ChessAgine is a free chess side project made for fun and maintained by jalpp; it is not a company. No account is needed to use the app. Agine Chat requires your own supported AI provider API key, you can support the project via buymeacoffee link
 
 
 ## License
