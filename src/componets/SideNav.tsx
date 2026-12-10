@@ -27,7 +27,7 @@ import {
   FaBook,
   FaDiscord,
 } from "react-icons/fa6";
-import { ChatBubble, GitHub, QueryStats, SmartToy } from "@mui/icons-material";
+import { AttachMoney, ChatBubble, GitHub, QueryStats, SmartToy } from "@mui/icons-material";
 import { useNavigation } from "@/context/NavigationContext";
 import { useLichessGuard } from "@/context/LichessGuardContext";
 
@@ -54,6 +54,7 @@ const navLinks = [
   { label: "Puzzles",          href: "/puzzle",                                icon: <FaPuzzlePiece size={18} />,  isExternal: false },
   { label: "Settings",         href: "/setting",                               icon: <FaGear size={18} />,         isExternal: false },
   { label: "Docs",             href: "/docs",                                  icon: <FaBook size={18} />,         isExternal: false },
+  { label: "Support",          href: "https://buymeacoffee.com/chessaginedev", icon: <AttachMoney sx={{ fontSize: 18 }} />, isExternal: true },
   { label: "GitHub",           href: "https://github.com/jalpp/chessagineweb", icon: <GitHub sx={{ fontSize: 18 }} />, isExternal: true },
   { label: "Discord",          href: "https://discord.gg/bCPwe6XWcH",          icon: <FaDiscord size={18} />,     isExternal: true  },
 ];

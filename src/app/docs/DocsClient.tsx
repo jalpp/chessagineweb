@@ -17,8 +17,9 @@ import { renderHeader } from "@/componets/docs/RenderChessAgineHeader";
 import { renderFeatures } from "@/componets/docs/RenderFeatures";
 import MCPdocs from "@/componets/docs/RenderMCPDocs";
 import RenderCredits from "@/componets/docs/RenderCredits";
+import RenderSupport from "@/componets/docs/RenderSupport";
 
-const TABS = ["Features", "FAQ", "ChessAgine MCP", "Credits & Thanks"];
+const TABS = ["Features", "FAQ", "ChessAgine MCP", "Support", "Credits & Thanks"];
 
 
 
@@ -65,6 +66,10 @@ const ChessAgineDocumentation = () => {
           </TabPanel>
 
           <TabPanel value={selectedTab} index={3}>
+            <RenderSupport />
+          </TabPanel>
+
+          <TabPanel value={selectedTab} index={4}>
             <RenderCredits />
           </TabPanel>
 
