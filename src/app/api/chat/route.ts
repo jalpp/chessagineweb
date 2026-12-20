@@ -4,8 +4,6 @@ import { resetAgineMcpClient } from "@/mastra/mcp/agineClient";
 import { createChessAgineAgent } from "@/mastra/agents";
 import { RequestContext } from "@mastra/core/request-context";
 import {
-  BYO_ANTHROPIC_MODELS,
-  BYO_GEMINI_MODELS,
   BYO_OPENROUTER_MODELS,
   BYO_MODELS,
 } from "@/libs/agine/modelConstants";
@@ -73,29 +71,6 @@ export async function POST(req: Request) {
     typeof tokens?.geminiToken === "string" && tokens.geminiToken.trim()
       ? tokens.geminiToken.trim()
       : undefined;
-
-
-  if (BYO_ANTHROPIC_MODELS.includes(selectedModel) && !personalAnthropicKey) {
-    return Response.json(
-      {
-        error:
-          `The model "${selectedModel}" requires your own Anthropic API key. ` +
-          "Please add it in Model Settings → Anthropic API Key.",
-      },
-      { status: 400 }
-    );
-  }
-
-  if (BYO_GEMINI_MODELS.includes(selectedModel) && !personalGeminiKey) {
-    return Response.json(
-      {
-        error:
-          `The model "${selectedModel}" requires your own Google Gemini API key. ` +
-          "Please add it in Model Settings → Google Gemini API Key.",
-      },
-      { status: 400 }
-    );
-  }
 
   if (BYO_OPENROUTER_MODELS.includes(selectedModel) && !personalOpenRouterKey) {
     return Response.json(

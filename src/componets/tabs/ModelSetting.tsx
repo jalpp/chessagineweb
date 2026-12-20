@@ -21,8 +21,6 @@ import {
 import { useLocalStorage } from "usehooks-ts";
 import { PROVIDERS } from "@/libs/docs/helper";
 import {
-  BYO_ANTHROPIC_MODELS,
-  BYO_GEMINI_MODELS,
   BYO_OPENROUTER_MODELS,
   BYO_MODELS,
   DEFAULT_MODEL,
@@ -31,8 +29,6 @@ import IntegrationSettings from "./IntegrationSetting";
 import { useSettings } from "@/context/SettingContext";
 
 function getByoKeyLabel(model: string): string | null {
-  if (BYO_ANTHROPIC_MODELS.includes(model)) return "Anthropic Key";
-  if (BYO_GEMINI_MODELS.includes(model)) return "Gemini Key";
   if (BYO_OPENROUTER_MODELS.includes(model)) return "OpenRouter Key";
   return null;
 }
@@ -43,8 +39,7 @@ const ModelSetting: React.FC = () => {
     (model: string) => saveSettings({ selected_model: model }),
     [saveSettings],
   );
-  const [anthropicToken] = useLocalStorage<string>("anthropic-token", "");
-  const [geminiToken] = useLocalStorage<string>("gemini-token", "");
+
   const [openrouterToken] = useLocalStorage<string>("openrouter-token", "");
 
   const [tempModel, setTempModel] = useState<string>(savedModel);
@@ -71,8 +66,6 @@ const ModelSetting: React.FC = () => {
   );
 
   const isByoKeyConfigured = (model: string): boolean => {
-    if (BYO_ANTHROPIC_MODELS.includes(model)) return !!anthropicToken;
-    if (BYO_GEMINI_MODELS.includes(model)) return !!geminiToken;
     if (BYO_OPENROUTER_MODELS.includes(model)) return !!openrouterToken;
     return false;
   };

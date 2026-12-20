@@ -9,7 +9,6 @@
 import { Chess, type Square } from "chess.js";
 import type { GamePlayer, TimeControl } from "./types";
 
-// ─── Time controls ────────────────────────────────────────────────────────────
 
 /**
  * Available time controls for the Lichess Board API seek pool.
@@ -48,7 +47,6 @@ export const TERMINAL_STATUSES = new Set<string>([
   "insufficientMaterialClaim", "variantEnd",
 ]);
 
-// ─── Last-move highlight ──────────────────────────────────────────────────────
 
 /**
  * Universal last-move square highlight colour.
@@ -57,7 +55,6 @@ export const TERMINAL_STATUSES = new Set<string>([
  */
 export const LAST_MOVE_COLOR = "rgba(246,246,105,0.5)";
 
-// ─── UCI helpers ──────────────────────────────────────────────────────────────
 
 /**
  * Converts an array of UCI move strings to SAN notation.
@@ -114,7 +111,6 @@ export function fenAfterMoves(uciMoves: string[], count: number): string {
   return chess.fen();
 }
 
-// ─── Clock formatter ──────────────────────────────────────────────────────────
 
 /**
  * Formats a clock value in milliseconds to a human-readable string.
@@ -135,7 +131,6 @@ export function fmtMs(ms: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-// ─── PGN builder ─────────────────────────────────────────────────────────────
 
 interface BuildPgnOptions {
   uciMoves:   string[];

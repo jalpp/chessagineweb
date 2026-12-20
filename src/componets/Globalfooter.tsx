@@ -46,7 +46,7 @@ export default function GlobalFooter() {
            
             <Typography sx={{ fontWeight: 700, fontSize: "0.88rem" }}>ChessAgine</Typography>
             <Typography sx={{ color: "text.disabled", fontSize: "0.75rem" }}>
-              Modern FOSS Chess analysis platform
+              Modern Chess analysis platform
             </Typography>
           </Stack>
 

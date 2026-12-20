@@ -2,8 +2,6 @@ import { Agent } from "@mastra/core/agent";
 import { resolveModelConfig } from "@mastra/core/llm";
 import { RequestContext } from "@mastra/core/request-context";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
-import { createAnthropic } from "@ai-sdk/anthropic";
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import {
   ToolSearchProcessor,
   UnicodeNormalizer,
@@ -20,8 +18,6 @@ import {
   shouldIncludeLocalTool,
 } from "./toolMode";
 import {
-  BYO_ANTHROPIC_MODELS,
-  BYO_GEMINI_MODELS,
   BYO_OPENROUTER_MODELS,
 } from "@/libs/agine/modelConstants";
 import { basicSystemPrompt } from "./types";
@@ -40,19 +36,7 @@ export async function createUserKeyModel(requestContext: RequestContext) {
   const resolvedName =
     (requestContext.get("resolvedModel") as string) || modelName;
 
-  const personalAnthropicKey = requestContext.get("personalAnthropicKey") as string | undefined;
-  const personalGeminiKey = requestContext.get("personalGeminiKey") as string | undefined;
   const personalOpenRouterKey = requestContext.get("personalOpenRouterKey") as string | undefined;
-
-  if (BYO_ANTHROPIC_MODELS.includes(resolvedName) && personalAnthropicKey) {
-    const anthropic = createAnthropic({ apiKey: personalAnthropicKey });
-    return resolveMastraModel(anthropic(resolvedName), requestContext);
-  }
-
-  if (BYO_GEMINI_MODELS.includes(resolvedName) && personalGeminiKey) {
-    const google = createGoogleGenerativeAI({ apiKey: personalGeminiKey });
-    return resolveMastraModel(google(resolvedName), requestContext);
-  }
 
   if (BYO_OPENROUTER_MODELS.includes(resolvedName) && personalOpenRouterKey) {
     const fixedName = resolvedName.replace(":user", "");

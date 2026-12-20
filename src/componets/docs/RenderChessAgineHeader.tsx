@@ -117,7 +117,7 @@ export const renderHeader = () => (
             </ListItemIcon>
             <ListItemText
               primary="Open source"
-              secondary="ChessAgine is FOSS, with transparent development."
+              secondary="ChessAgine is with transparent development."
             />
           </ListItem>
         </List>

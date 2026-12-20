@@ -37,7 +37,7 @@ import { KnowledgeProvider, useKnowledge } from "@/context/KnowledgeContext";
 import { useLocalStorage } from "usehooks-ts";
 import { LoadPuzzleToolUI } from "@/componets/uitools/LoadPuzzleUi";
 import { ThreadSidebar, MobileThreadDrawer } from "@/components/threadSidebar";
-import { DEFAULT_MODEL, BYO_ANTHROPIC_MODELS, BYO_GEMINI_MODELS, BYO_OPENROUTER_MODELS } from "@/libs/agine/modelConstants";
+import { DEFAULT_MODEL, BYO_OPENROUTER_MODELS } from "@/libs/agine/modelConstants";
 
 
 const MAX_ATTACHMENT_BYTES = 1 * 1024 * 1024; 
@@ -94,17 +94,11 @@ function ChatPageInner() {
       "selected-model",
       DEFAULT_MODEL,
     );
- 
   const [lichessToken] = useLocalStorage<string>("lichess-token", "");
   const [chessboardmagicToken] = useLocalStorage<string>("chessboardmagic-token", "");
   const [dojoToken] = useLocalStorage<string>("chessdojo-token", "");
   const [openrouterToken] = useLocalStorage<string>("openrouter-token", "");
-  const [anthropicToken] = useLocalStorage<string>("anthropic-token", "");
-  const [geminiToken] = useLocalStorage<string>("gemini-token", "");
-  const hasSelectedModelKey =
-    (BYO_ANTHROPIC_MODELS.includes(savedModel) && !!anthropicToken) ||
-    (BYO_GEMINI_MODELS.includes(savedModel) && !!geminiToken) ||
-    (BYO_OPENROUTER_MODELS.includes(savedModel) && !!openrouterToken);
+  const hasSelectedModelKey = BYO_OPENROUTER_MODELS.includes(savedModel) && !!openrouterToken;
  
   const { buildKnowledgeContext, selectedIds } = useKnowledge();
  
@@ -121,8 +115,6 @@ function ChatPageInner() {
           ...(chessboardmagicToken ? { chessboardmagicToken } : {}),
           ...(dojoToken ? { dojoToken } : {}),
           ...(openrouterToken ? { openrouterToken } : {}),
-          ...(anthropicToken ? { anthropicToken } : {}),
-          ...(geminiToken ? { geminiToken } : {}),
         };
  
         return {

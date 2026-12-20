@@ -2,15 +2,13 @@
 
 import { usePageReady } from "@/hooks/usePageReady";
 import {
-  Box, Button, Container, Paper, Typography, Stack,
+  Box, Container, Paper, Typography, Stack,
   Select, MenuItem, FormControl, Switch, Slider,
   Tooltip,
 } from "@mui/material";
 import {
   Palette as PaletteIcon,
   ViewQuilt as BoardIcon,
-  Memory as EngineIcon,
-  Extension as PgnIcon,
   EmojiEvents as PuzzleIcon,
   Link as LinkIcon,
   SmartToy as ModelIcon,
@@ -18,8 +16,7 @@ import {
 } from "@mui/icons-material";
 import { useSettings } from "@/context/SettingContext";
 import { useTheme as useAppTheme, ThemeType } from "@/context/ThemeContext";
-import { BOARD_THEMES, PIECE_STYLE_TYPES, is3DSet } from "@/libs/setting/helper";
-import { EngineName } from "@jalpp/stockfishts"
+import { BOARD_THEMES, PIECE_STYLE_TYPES } from "@/libs/setting/helper";
 import IntegrationSettings from "@/componets/tabs/IntegrationSetting";
 import ModelSetting from "@/componets/tabs/ModelSetting";
 import LightModeIcon from "@mui/icons-material/LightMode";
@@ -35,7 +32,6 @@ import FlashOnIcon from "@mui/icons-material/FlashOn";
 import { CardGiftcard } from "@mui/icons-material";
 import React from "react";
 
-// ─── GUI Themes ───────────────────────────────────────────────────────────────
 const GUI_THEMES = [
   { value: "light",        label: "Light",         icon: <LightModeIcon />,    color: "#1976d2" },
   { value: "dark",         label: "Dark Grey",     icon: <DarkModeIcon />,     color: "#bb86fc" },
@@ -50,14 +46,6 @@ const GUI_THEMES = [
   { value: "christmas",    label: "Christmas",     icon: <CardGiftcard />,     color: "#C41E3A" },
 ];
 
-const ENGINE_OPTIONS = [
-  { value: EngineName.Stockfish18,      label: "Stockfish 18 NNUE (recommended)" },
-  { value: EngineName.Stockfish17Point, label: "Stockfish 17.1 NNUE" },
-  { value: EngineName.Stockfish17,      label: "Stockfish 17 NNUE" },
-  { value: EngineName.Stockfish16,      label: "Stockfish 16 NNUE" },
-];
-
-// Knight image src for a given piece set
 function knightSrc(pieceSet: string): string {
   if (!pieceSet || pieceSet.toLowerCase() === "cburnett") {
     return "/static/pieces/Cburnett/wN.svg";
