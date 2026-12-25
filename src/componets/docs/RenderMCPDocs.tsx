@@ -1,305 +1,296 @@
-import React, { useState } from "react";
-import {
-  Box,
-  Typography,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Paper,
-  Chip,
-  Link,
-  Alert,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemIcon,
-  Divider,
-  Button,
-  Container,
-} from "@mui/material";
-import {
-  ExpandMore,
-  Download,
-  Terminal,
-  Settings,
-  CheckCircle,
-  Code,
-  Laptop,
-  Description,
-} from "@mui/icons-material";
+"use client";
 
-interface CodeBlockProps {
-  code: string;
-  language?: string;
+import { isValidElement, useEffect, useState, type ReactNode } from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
+import {
+  Alert,
+  Box,
+  Button,
+  Divider,
+  Link,
+  Paper,
+  Typography,
+} from "@mui/material";
+
+function getPlainText(children: ReactNode): string {
+  if (typeof children === "string" || typeof children === "number") {
+    return String(children);
+  }
+
+  if (Array.isArray(children)) {
+    return children.map(getPlainText).join("");
+  }
+
+  if (isValidElement<{ children?: ReactNode }>(children)) {
+    return getPlainText(children.props.children);
+  }
+
+  return "";
 }
 
-const CodeBlock: React.FC<CodeBlockProps> = ({ code}) => {
-  const [copied, setCopied] = useState(false);
+function headingId(children: ReactNode): string {
+  return getPlainText(children)
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+}
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+const MarkdownCodeBlock = ({ code }: { code: string }) => {
+  const [copyStatus, setCopyStatus] = useState("Copy");
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopyStatus("Copied!");
+    } catch (error) {
+      console.error("Unable to copy the MCP configuration.", error);
+      setCopyStatus("Copy failed");
+    }
+
+    window.setTimeout(() => setCopyStatus("Copy"), 2000);
   };
 
   return (
-    <Box sx={{ position: "relative", mb: 2 }}>
-      <Paper
-        elevation={0}
+    <Paper
+      variant="outlined"
+      sx={{ position: "relative", mb: 2, overflow: "auto", bgcolor: "action.hover" }}
+    >
+      <Box
+        component="pre"
         sx={{
+          m: 0,
           p: 2,
+          pr: 9,
           fontFamily: "monospace",
           fontSize: "0.875rem",
-          overflow: "auto",
-          borderRadius: 1,
+          whiteSpace: "pre",
         }}
       >
-        <pre style={{ margin: 0 }}>{code}</pre>
-      </Paper>
+        <code>{code}</code>
+      </Box>
       <Button
         size="small"
         onClick={handleCopy}
-        sx={{
-          position: "absolute",
-          top: 8,
-          right: 8,
-          minWidth: "auto",
-          fontSize: "0.75rem",
-        }}
+        aria-label="Copy code block"
+        sx={{ position: "absolute", top: 8, right: 8, minWidth: "auto" }}
       >
-        {copied ? "Copied!" : "Copy"}
+        {copyStatus}
       </Button>
-    </Box>
+    </Paper>
   );
 };
 
-const MCPdocs =  () => {
-  const [expanded, setExpanded] = useState<string | false>("option1");
+const markdownComponents: Components = {
+  h1({ children }) {
+    return (
+      <Typography
+        id={headingId(children)}
+        component="h1"
+        variant="h4"
+        fontWeight={700}
+        gutterBottom
+      >
+        {children}
+      </Typography>
+    );
+  },
+  h2({ children }) {
+    return (
+      <Typography
+        id={headingId(children)}
+        component="h2"
+        variant="h5"
+        fontWeight={700}
+        sx={{ mt: 4, mb: 2, scrollMarginTop: 16 }}
+      >
+        {children}
+      </Typography>
+    );
+  },
+  h3({ children }) {
+    return (
+      <Typography
+        id={headingId(children)}
+        component="h3"
+        variant="h6"
+        fontWeight={600}
+        sx={{ mt: 3, mb: 1.5, scrollMarginTop: 16 }}
+      >
+        {children}
+      </Typography>
+    );
+  },
+  h4({ children }) {
+    return (
+      <Typography component="h4" variant="subtitle1" fontWeight={600}>
+        {children}
+      </Typography>
+    );
+  },
+  p({ children }) {
+    return (
+      <Typography component="p" variant="body1" sx={{ mb: 2, lineHeight: 1.7 }}>
+        {children}
+      </Typography>
+    );
+  },
+  a({ href, children }) {
+    const isAnchor = href?.startsWith("#");
+    return (
+      <Link
+        href={href}
+        target={isAnchor ? undefined : "_blank"}
+        rel={isAnchor ? undefined : "noopener noreferrer"}
+      >
+        {children}
+      </Link>
+    );
+  },
+  ul({ children }) {
+    return (
+      <Box component="ul" sx={{ pl: 3, mb: 2, "& li": { mb: 0.5 } }}>
+        {children}
+      </Box>
+    );
+  },
+  ol({ children }) {
+    return (
+      <Box component="ol" sx={{ pl: 3, mb: 2, "& li": { mb: 0.5 } }}>
+        {children}
+      </Box>
+    );
+  },
+  li({ children }) {
+    return <Box component="li">{children}</Box>;
+  },
+  blockquote({ children }) {
+    return (
+      <Paper
+        component="blockquote"
+        variant="outlined"
+        sx={{ m: 0, mb: 2, p: 2, borderLeft: 4, borderLeftColor: "primary.main" }}
+      >
+        {children}
+      </Paper>
+    );
+  },
+  code({ children, className }) {
+    const code = String(children).replace(/\n$/, "");
 
-  const handleChange =
-    (panel: string) => (event: React.SyntheticEvent, isExpanded: boolean) => {
-      setExpanded(isExpanded ? panel : false);
-    };
+    if (className?.startsWith("language-")) {
+      return <MarkdownCodeBlock code={code} />;
+    }
+
+    return (
+      <Box
+        component="code"
+        sx={{
+          px: 0.5,
+          py: 0.25,
+          borderRadius: 0.5,
+          bgcolor: "action.hover",
+          fontFamily: "monospace",
+          overflowWrap: "anywhere",
+        }}
+      >
+        {children}
+      </Box>
+    );
+  },
+  pre({ children }) {
+    return <>{children}</>;
+  },
+  table({ children }) {
+    return (
+      <Box
+        sx={{
+          overflowX: "auto",
+          mb: 2,
+          "& table": { width: "100%", borderCollapse: "collapse" },
+          "& th, & td": {
+            border: 1,
+            borderColor: "divider",
+            p: 1,
+            textAlign: "left",
+            verticalAlign: "top",
+          },
+        }}
+      >
+        <table>{children}</table>
+      </Box>
+    );
+  },
+  th({ children }) {
+    return <Box component="th" sx={{ bgcolor: "action.hover" }}>{children}</Box>;
+  },
+  td({ children }) {
+    return <Box component="td">{children}</Box>;
+  },
+  hr() {
+    return <Divider sx={{ my: 3 }} />;
+  },
+};
+
+const MCPdocs = () => {
+  const [markdown, setMarkdown] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch("/static/chessagine-mcp-clients.md", { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`Unable to load MCP setup instructions (${response.status}).`);
+        }
+
+        return response.text();
+      })
+      .then((content) => {
+        if (!content.trim()) {
+          throw new Error("The MCP setup instructions are empty.");
+        }
+
+        setMarkdown(content);
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name === "AbortError") {
+          return;
+        }
+
+        setLoadError(
+          error instanceof Error
+            ? error.message
+            : "Unable to load the MCP setup instructions.",
+        );
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  if (isLoading) {
+    return <Alert severity="info">Loading MCP client setup instructions…</Alert>;
+  }
+
+  if (loadError) {
+    return <Alert severity="error">{loadError}</Alert>;
+  }
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h3" component="h1" gutterBottom fontWeight="bold">
-          ChessAgine MCP Installation
-        </Typography>
-        <Typography variant="body1" color="text.secondary" paragraph>
-          Choose your preferred installation method to get started with
-          ChessAgine MCP
-        </Typography>
-        <Chip label="Node.js 20+ Required" color="primary" size="small" />
-      </Box>
-
-      <Alert severity="info" sx={{ mb: 3 }}>
-        <strong>Recommended:</strong> Use Option 1 (MCPB File) for the easiest
-        installation experience
-      </Alert>
-
-      {/* Skills.md Download Section */}
-      <Alert severity="success" sx={{ mb: 3 }}>
-        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <Box>
-            <Typography variant="body2" fontWeight="bold" gutterBottom>
-              ChessAgine Skill for Claude Desktop
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Download the ChessAgine skill to enhance your chess analysis experience in Claude Desktop
-            </Typography>
-          </Box>
-          <Button
-            variant="contained"
-            color="success"
-            startIcon={<Description />}
-            href="https://github.com/jalpp/chessagine.skill"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Download Skills.md
-          </Button>
-        </Box>
-      </Alert>
-
-      {/* Option 1: MCPB File */}
-      <Accordion
-        expanded={expanded === "option1"}
-        onChange={handleChange("option1")}
-        sx={{ mb: 2 }}
-      >
-        <AccordionSummary expandIcon={<ExpandMore />}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <Download color="primary" />
-            <Box>
-              <Typography variant="h6">
-                Option 1: MCPB File (Recommended)
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Direct installation in Claude Desktop
-              </Typography>
-            </Box>
-            <Chip
-              label="Easiest"
-              color="success"
-              size="small"
-              sx={{ ml: "auto" }}
-            />
-          </Box>
-        </AccordionSummary>
-        <AccordionDetails>
-          <List>
-            <ListItem>
-              <ListItemIcon>
-                <CheckCircle color="primary" />
-              </ListItemIcon>
-              <ListItemText
-                primary="1. Download the MCPB file"
-                secondary={
-                  <Link
-                    href="https://github.com/jalpp/chessagine-mcp/releases"
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    Get latest release from GitHub
-                  </Link>
-                }
-              />
-            </ListItem>
-            <ListItem>
-              <ListItemIcon>
-                <CheckCircle color="primary" />
-              </ListItemIcon>
-              <ListItemText primary="2. Open Claude Desktop" />
-            </ListItem>
-            <ListItem>
-              <ListItemIcon>
-                <CheckCircle color="primary" />
-              </ListItemIcon>
-              <ListItemText primary="3. Go to Settings → Extensions → Install from file" />
-            </ListItem>
-            <ListItem>
-              <ListItemIcon>
-                <CheckCircle color="primary" />
-              </ListItemIcon>
-              <ListItemText primary="4. Select the chessagine-mcp.mcpb file" />
-            </ListItem>
-            <ListItem>
-              <ListItemIcon>
-                <CheckCircle color="primary" />
-              </ListItemIcon>
-              <ListItemText primary="5. Restart Claude Desktop" />
-            </ListItem>
-          </List>
-        </AccordionDetails>
-      </Accordion>
-
-      {/* Option 2: Local Development */}
-      <Accordion
-        expanded={expanded === "option2"}
-        onChange={handleChange("option2")}
-      >
-        <AccordionSummary expandIcon={<ExpandMore />}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <Code color="action" />
-            <Box>
-              <Typography variant="h6">
-                Option 2: Local Development Setup
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                For developers and contributors
-              </Typography>
-            </Box>
-          </Box>
-        </AccordionSummary>
-        <AccordionDetails>
-          <Typography variant="subtitle2" gutterBottom fontWeight="bold">
-            Prerequisites
-          </Typography>
-          <List dense sx={{ mb: 2 }}>
-            <ListItem>
-              <ListItemText primary="• Node.js 20+" />
-            </ListItem>
-            <ListItem>
-              <ListItemText primary="• npm or yarn package manager" />
-            </ListItem>
-          </List>
-
-          <Divider sx={{ my: 2 }} />
-
-          <Typography variant="subtitle2" gutterBottom fontWeight="bold">
-            Clone and Setup
-          </Typography>
-          <CodeBlock
-            code={`git clone https://github.com/jalpp/chessagine-mcp.git
-cd chessagine-mcp
-npm install
-npm run build:mcp`}
-          />
-
-          <Divider sx={{ my: 2 }} />
-
-          <Typography variant="subtitle2" gutterBottom fontWeight="bold">
-            Configure Claude Desktop
-          </Typography>
-          <Typography variant="body2" paragraph>
-            Add to your <code>claude_desktop_config.json</code>:
-          </Typography>
-
-          <Typography variant="subtitle2" gutterBottom sx={{ mt: 2 }}>
-            <Laptop fontSize="small" sx={{ verticalAlign: "middle", mr: 1 }} />
-            macOS/Linux:
-          </Typography>
-          <CodeBlock
-            language="json"
-            code={`{
-  "mcpServers": {
-    "chessagine-mcp": {
-      "command": "node",
-      "args": ["/absolute/path/to/chessagine-mcp/build/runner/stdio.js"]
-    }
-  }
-}`}
-          />
-
-          <Typography variant="subtitle2" gutterBottom sx={{ mt: 2 }}>
-            <Laptop fontSize="small" sx={{ verticalAlign: "middle", mr: 1 }} />
-            Windows:
-          </Typography>
-          <CodeBlock
-            language="json"
-            code={`{
-  "mcpServers": {
-    "chessagine-mcp": {
-      "command": "node",
-      "args": ["C:\\\\absolute\\\\path\\\\to\\\\chessagine-mcp\\\\build\\\\runner\\\\stdio.js"]
-    }
-  }
-}`}
-          />
-        </AccordionDetails>
-      </Accordion>
-
-      <Box sx={{ mt: 4, p: 3, borderRadius: 2 }}>
-        <Typography variant="h6" gutterBottom>
-          <Settings sx={{ verticalAlign: "middle", mr: 1 }} />
-          Quick Start
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          For the easiest setup, follow Option 1 and upload the MCPB file
-          directly to Claude Desktop. Download the latest MCPB file from the{" "}
-          <Link
-            href="https://github.com/jalpp/chessagine-mcp/releases"
-            target="_blank"
-            rel="noopener"
-          >
-            GitHub releases page
-          </Link>
-          .
-        </Typography>
-      </Box>
-    </Container>
+    <Box sx={{ py: 2, "& > :first-of-type": { mt: 0 } }}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+        {markdown}
+      </ReactMarkdown>
+    </Box>
   );
 };
 

@@ -1,25 +1,3 @@
-/**
- * @file study.ts
- * @description Exports an Agine Analyzer puzzle pack to Lichess studies.
- *
- * Lichess's only programmatic way to add positions to a study is
- * `POST /api/study/{studyId}/import-pgn` (requires the `study:write` OAuth
- * scope) — it imports one chapter per PGN game, and a study can hold at
- * most 64 chapters. There is currently no public endpoint to create a
- * brand-new study, so the caller must point each batch at a study they
- * already own (an empty one created via https://lichess.org/study works
- * fine — see `LICHESS_NEW_STUDY_URL`).
- *
- * This module turns each verified puzzle (a {@link KeyPosition}) into a
- * single-game PGN "chapter": the pre-blunder FEN as the starting position,
- * plus the verified best move as the chapter's only mainline move, so
- * opening the chapter on Lichess shows the puzzle with the solution one
- * click away. Packs are split into batches of `STUDY_CHAPTER_CHUNK_SIZE`
- * (60) chapters each, safely under Lichess's 64-chapter ceiling, so a
- * 200-puzzle pack becomes up to four studies.
- *
- * Reference: https://lichess.org/api#tag/Studies/operation/apiStudyImportPGN
- */
 
 import { Chess, type Square } from "chess.js";
 import type { KeyPosition } from "@/libs/batchreview/types";
@@ -41,7 +19,6 @@ export const STUDY_CHAPTER_CHUNK_SIZE = 60;
 /** Lichess's hard ceiling on chapters in a single study. */
 export const STUDY_MAX_CHAPTERS = 64;
 
-// ─── PGN building ───────────────────────────────────────────────────────────
 
 /** Strips characters that would break PGN tag-pair quoting. */
 function pgnEscape(value: string): string {

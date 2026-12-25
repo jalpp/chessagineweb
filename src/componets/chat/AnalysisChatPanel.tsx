@@ -7,7 +7,7 @@ import {
   ComposerPrimitive,
   MessagePrimitive,
   ThreadPrimitive,
-  useMessage,
+  useAuiState,
 } from "@assistant-ui/react";
 import {
   Box,
@@ -73,7 +73,7 @@ function extractMessageText(content: readonly { type: string; text?: string }[])
 }
 
 function AnnotateButton({ onInsertAnnotation }: { onInsertAnnotation: (text: string) => void }) {
-  const text = useMessage((s) => extractMessageText(s.content));
+  const text = useAuiState((s) => extractMessageText(s.message.content));
   const [added, setAdded] = useState(false);
 
   if (!text) return null;

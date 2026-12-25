@@ -14,7 +14,6 @@ import type { SeekColor, SeekRated, TimeControl } from "./types";
 
 const LICHESS_BASE = "https://lichess.org";
 
-// ─── NDJSON streaming ─────────────────────────────────────────────────────────
 
 /**
  * Async generator that reads an NDJSON (newline-delimited JSON) response body
@@ -47,7 +46,6 @@ export async function* streamNdJson(
   }
 }
 
-// ─── Seek ─────────────────────────────────────────────────────────────────────
 
 /**
  * Posts a game seek to the Lichess Board API seek pool and keeps the
@@ -112,7 +110,6 @@ export async function postSeek(
   }
 }
 
-// ─── Event stream ─────────────────────────────────────────────────────────────
 
 /**
  * Opens the Lichess event stream (/api/stream/event) and yields each event.
@@ -137,7 +134,6 @@ export async function* streamEventStream(
   yield* streamNdJson(res);
 }
 
-// ─── Game stream ──────────────────────────────────────────────────────────────
 
 /**
  * Opens the Lichess Board API game stream for a specific game.
@@ -166,7 +162,6 @@ export async function* streamBoardGame(
   yield* streamNdJson(res);
 }
 
-// ─── In-game actions ──────────────────────────────────────────────────────────
 
 /**
  * Sends a move to Lichess for the given game.

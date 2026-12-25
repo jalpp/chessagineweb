@@ -9,7 +9,6 @@
  * - GameStatusName   → full enum of terminal game statuses
  */
 
-// ─── Player ───────────────────────────────────────────────────────────────────
 
 /** A player in a Lichess Board API game (GameEventPlayer schema). */
 export interface GamePlayer {
@@ -19,7 +18,6 @@ export interface GamePlayer {
   rating?: number;
 }
 
-// ─── Clock ────────────────────────────────────────────────────────────────────
 
 /** Current clock state in milliseconds for both sides. */
 export interface LiveClock {
@@ -27,7 +25,6 @@ export interface LiveClock {
   black: number;
 }
 
-// ─── Phase ────────────────────────────────────────────────────────────────────
 
 /**
  * The local game phase as seen by the UI.
@@ -38,7 +35,6 @@ export interface LiveClock {
  */
 export type GamePhase = "idle" | "seeking" | "playing" | "finished";
 
-// ─── Time controls ────────────────────────────────────────────────────────────
 
 /**
  * A seek time control option.
@@ -53,7 +49,6 @@ export interface TimeControl {
   increment: number;
 }
 
-// ─── Draw offer state ─────────────────────────────────────────────────────────
 
 /**
  * Tracks the draw offer state for UI rendering.
@@ -62,16 +57,13 @@ export interface TimeControl {
  */
 export type DrawPendingState = "none" | "iOffered" | "theyOffered";
 
-// ─── Seek color preference ────────────────────────────────────────────────────
 
 /** Color preference for a seek. "random" lets Lichess assign. */
 export type SeekColor = "random" | "white" | "black";
 
-// ─── Seek rated preference ────────────────────────────────────────────────────
 
 export type SeekRated = "rated" | "casual";
 
-// ─── Stream event payloads ────────────────────────────────────────────────────
 
 /** Raw gameFull event from the Board API game stream. */
 export interface GameFullEvent {

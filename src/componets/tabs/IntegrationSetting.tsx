@@ -255,55 +255,6 @@ const IntegrationSettings: React.FC<{ lichessOnly?: boolean }> = ({ lichessOnly 
 
       <Divider sx={{ my: 3 }} />
 
-      <Typography variant="overline" color="text.secondary" display="block" mb={1}>
-        API Keys by Provider
-      </Typography>
-      <Typography variant="body2" color="text.secondary" mb={2}>
-        These models use your own provider account. Check that provider's rates before chatting.
-      </Typography>
-
-      <TokenField
-        label="Anthropic API Key"
-        storageKey="anthropic-token"
-        placeholder="your own claude key."
-        description={
-          <>
-            Your own{" "}
-            <Link
-              href="https://console.anthropic.com/settings/keys"
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="caption"
-            >
-              Anthropic API key
-            </Link>{" "}
-            to use <strong>claude-opus-4-8</strong>, <strong>claude-sonnet-5</strong>, and{" "}
-            <strong>claude-haiku-4-5</strong> models directly via the Anthropic API.             Requests are forwarded to Anthropic, billed to your account.
-          </>
-        }
-      />
-
-      <TokenField
-        label="Google Gemini API Key"
-        storageKey="gemini-token"
-        placeholder="your own gemini key"
-        description={
-          <>
-            Your own{" "}
-            <Link
-              href="https://aistudio.google.com/apikey"
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="caption"
-            >
-              Google AI Studio API key
-            </Link>{" "}
-            to use <strong>gemini-3.1-pro</strong>, <strong>gemini-3.6-flash</strong>, and
-            other Gemini models directly via the Google AI API. Requests are forwarded to
-            Google, billed to your account.
-          </>
-        }
-      />
     </Box>
   );
 };

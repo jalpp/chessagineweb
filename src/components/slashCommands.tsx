@@ -172,10 +172,10 @@ export const ChessSlashCommands: FC = () => {
       const placeholder = PLACEHOLDERS[item.id as CommandId];
 
       if (prompt) {
-        aui.composer().setText(prompt);
-        setTimeout(() => aui.composer().send(), 0);
+        aui.composer.setText(prompt);
+        setTimeout(() => aui.composer.send(), 0);
       } else if (placeholder) {
-        aui.composer().setText(placeholder);
+        aui.composer.setText(placeholder);
       }
     },
     [aui],
@@ -187,16 +187,16 @@ export const ChessSlashCommands: FC = () => {
   });
 
   return (
-    <ComposerPrimitive.Unstable_TriggerPopover
+    <ComposerPrimitive.TriggerPopover
       char="/"
       adapter={slash.adapter}
       className="absolute bottom-full left-0 z-50 mb-2 w-80 overflow-hidden rounded-xl border border-border bg-background shadow-xl"
     >
-      <ComposerPrimitive.Unstable_TriggerPopover.Action
+      <ComposerPrimitive.TriggerPopover.Action
         onExecute={handleExecute}
         removeOnExecute={true}
       />
-      <ComposerPrimitive.Unstable_TriggerPopoverItems>
+      <ComposerPrimitive.TriggerPopoverItems>
         {(items) => (
           <div className="max-h-72 overflow-y-auto p-1">
             <p className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/60">
@@ -205,7 +205,7 @@ export const ChessSlashCommands: FC = () => {
             {items.map((item, index) => {
               const Icon = ICONS[item.id];
               return (
-                <ComposerPrimitive.Unstable_TriggerPopoverItem
+                <ComposerPrimitive.TriggerPopoverItem
                   key={item.id}
                   item={item}
                   index={index}
@@ -226,12 +226,12 @@ export const ChessSlashCommands: FC = () => {
                       </p>
                     )}
                   </div>
-                </ComposerPrimitive.Unstable_TriggerPopoverItem>
+                </ComposerPrimitive.TriggerPopoverItem>
               );
             })}
           </div>
         )}
-      </ComposerPrimitive.Unstable_TriggerPopoverItems>
-    </ComposerPrimitive.Unstable_TriggerPopover>
+      </ComposerPrimitive.TriggerPopoverItems>
+    </ComposerPrimitive.TriggerPopover>
   );
 };

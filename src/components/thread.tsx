@@ -137,9 +137,9 @@ const ThreadSuggestionItem: FC = () => {
 
 const Composer: FC = () => {
   return (
-    <ComposerPrimitive.Unstable_TriggerPopoverRoot>
-      <ChessSlashCommands />
+    <ComposerPrimitive.TriggerPopoverRoot>
       <ComposerPrimitive.Root className="aui-composer-root relative flex w-full flex-col">
+        <ChessSlashCommands />
         <ComposerPrimitive.AttachmentDropzone asChild>
           <div
             data-slot="composer-shell"
@@ -157,7 +157,7 @@ const Composer: FC = () => {
           </div>
         </ComposerPrimitive.AttachmentDropzone>
       </ComposerPrimitive.Root>
-    </ComposerPrimitive.Unstable_TriggerPopoverRoot>
+    </ComposerPrimitive.TriggerPopoverRoot>
   );
 };
 

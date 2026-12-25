@@ -1,6 +1,4 @@
 import {
-  BYO_ANTHROPIC_MODELS,
-  BYO_GEMINI_MODELS,
   BYO_OPENROUTER_MODELS,
 } from "../agine/modelConstants";
 
@@ -73,22 +71,6 @@ export const LANGUAGES: LanguageOption[] = [
 ];
 
 export const PROVIDERS: Record<string, ProviderConfig> = {
-  byoAnthropic: {
-    name: "Anthropic (Your Key)",
-    models: BYO_ANTHROPIC_MODELS,
-    keyPrefix: "sk-ant-",
-    website: "https://console.anthropic.com",
-    docsUrl: "https://docs.anthropic.com",
-    supportsRouting: false,
-  },
-  byoGemini: {
-    name: "Google Gemini (Your Key)",
-    models: BYO_GEMINI_MODELS,
-    keyPrefix: "AIza",
-    website: "https://aistudio.google.com/apikey",
-    docsUrl: "https://ai.google.dev/docs",
-    supportsRouting: false,
-  },
   byoOpenAI: {
     name: "OpenRouter (Your Key)",
     models: BYO_OPENROUTER_MODELS,
@@ -109,7 +91,7 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     question: "What is ChessAgine and how is it different from a chess coach?",
     answer:
-      "ChessAgine is your AI chess buddy, NOT a formal coach. Think of it as a knowledgeable friend who's always available to chat about chess, analyze positions, explain concepts, and help you explore the game. Unlike a structured coaching program, ChessAgine adapts to your curiosity and provides conversational, friendly guidance whenever you need it.",
+      "ChessAgine is your AI friendly chess buddy, NOT a formal coach. Think of it as a knowledgeable friend who's always available to chat about chess, analyze positions, explain concepts, and help you explore the game. Unlike a structured coaching program, ChessAgine adapts to your curiosity and provides conversational, friendly guidance whenever you need it.",
     category: "general",
   },
   {
@@ -122,12 +104,6 @@ export const FAQ_ITEMS: FAQItem[] = [
     question: "Can ChessAgine help improve my chess rating?",
     answer:
       "While ChessAgine isn't a replacement for structured training or human coaching, it can definitely support your improvement journey. It can help you understand your games, explain tactical patterns, suggest areas to focus on, and provide practice scenarios. Think of it as a study companion that's available 24/7.",
-    category: "general",
-  },
-  {
-    question: "Is ChessAgine open source? Can I run it myself?",
-    answer:
-      "Yes! ChessAgine is FOSS (free and open-source software). You can fork the project on GitHub and run it locally if you want complete control over your setup. Most users prefer the hosted version at chessagine.xyz for convenience, but the option to self-host is always available.",
     category: "general",
   },
   {
@@ -151,7 +127,7 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     question: "Can ChessAgine make mistakes or give incorrect analysis?",
     answer:
-      "Yes, like all AI models, ChessAgine can make mistakes or occasionally provide incorrect information — this is called 'hallucination'. It might miscalculate variations, give inaccurate historical facts, or misunderstand complex positions. Always use your own judgment and cross-reference important information.",
+      "Yes, like all AI models, ChessAgine AI agent can make mistakes or occasionally provide incorrect information — this is called 'hallucination'. ChessAgine is just a friendly AI buddy, but with basemodels the cause of this will decrease. It might miscalculate variations, give inaccurate historical facts, or misunderstand complex positions. Always use your own judgment and cross-reference important information.",
     category: "technical",
   },
 
@@ -163,15 +139,9 @@ export const FAQ_ITEMS: FAQItem[] = [
     category: "technical",
   },
   {
-    question: "Is ChessAgine trained on millions of chess games?",
-    answer:
-      "ChessAgine itself is not specially trained, it uses base AI models' existing training. ChessAgine is FOSS that applies various AI engineering techniques to convert general AI models into chess-aware assistants. The underlying models have seen chess content during training, and ChessAgine enhances their capabilities through external chess services integrations.",
-    category: "technical",
-  },
-  {
     question: "How accurate is ChessAgine's chess analysis?",
     answer:
-      "ChessAgine provides conversational chess explanations and integrates with Stockfish for precise move evaluation. Different AI providers and models can produce different results; always verify important analysis.",
+      "ChessAgine provides conversational chess explanations and integrates with Stockfish for precise move evaluation. Different AI providers and models can produce different results; always verify important analysis. The analysis of positions are not GM level, and this is intentional chessAgine is a chess friend",
     category: "technical",
   },
   {
@@ -189,7 +159,7 @@ export const FAQ_ITEMS: FAQItem[] = [
   {
     question: "Does using Agine Chat cost anything?",
     answer:
-      "ChessAgine is free to use and does not sell subscriptions. Chat requires your own API key, and your selected AI provider may charge for usage under its own pricing and terms. Check that provider's rates before sending messages.",
+      "Yes and no, you would need to use your own OpenRouter API key to use the models, or you can support the developer with buy me a coffee donation if you care to support the developer",
     category: "cost",
   },
 
