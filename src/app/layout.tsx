@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     template: "%s | ChessAgine",
   },
   description:
-    "Modern FOSS Chess analysis platform that has free game reviews, neural nets analysis and more",
+    "Modern Chess analysis platform that has free game reviews, neural nets analysis and more",
 
   alternates: {
     canonical: BASE_URL,
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "ChessAgine",
     description:
-      "Modern FOSS Chess analysis platform that has free game reviews, neural nets analysis and more",
+      "Modern Chess analysis platform that has free game reviews, neural nets analysis and more",
     url: BASE_URL,
     siteName: "ChessAgine",
     images: [
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "ChessAgine",
     description:
-      "Modern FOSS Chess analysis platform that has free game reviews, neural nets analysis and more",
+      "Modern Chess analysis platform that has free game reviews, neural nets analysis and more",
     images: ["/static/images/aginelogov2.png"],
   },
 
@@ -115,7 +115,7 @@ const jsonLd = {
   name: "ChessAgine",
   url: BASE_URL,
   description:
-    "Modern Free FOSS Chess analysis platform that has free game reviews, neural nets analysis and more",
+    "Modern Free Chess analysis platform that has free game reviews, neural nets analysis and more",
   applicationCategory: "GameApplication",
   operatingSystem: "Web",
   offers: {

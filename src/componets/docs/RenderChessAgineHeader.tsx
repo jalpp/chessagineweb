@@ -62,7 +62,7 @@ export const renderHeader = () => (
             </Typography>
           </Box>
           <Typography variant="body2" color="text.secondary" mb={2}>
-            Choose an OpenRouter, Anthropic, or Google Gemini model and paste your own API key in
+            Choose an OpenRouter model and paste your own API key in
             Model Settings. Provider usage and billing are handled by that provider.
           </Typography>
         </CardContent>
@@ -109,15 +109,6 @@ export const renderHeader = () => (
             <ListItemText
               primary="Browser-local data"
               secondary="Settings, saved games, and Knowledge Cards stay in your browser and are not synced."
-            />
-          </ListItem>
-          <ListItem disableGutters>
-            <ListItemIcon sx={{ minWidth: 36 }}>
-              <ExtensionIcon color="success" />
-            </ListItemIcon>
-            <ListItemText
-              primary="Open source"
-              secondary="ChessAgine is with transparent development."
             />
           </ListItem>
         </List>

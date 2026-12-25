@@ -2,9 +2,9 @@
 
 import {
   Box, Container, Typography, Stack, Divider,
-  useTheme, alpha,
+  useTheme
 } from "@mui/material";
-import { FaDiscord, FaGithub } from "react-icons/fa6";
+import { FaDiscord } from "react-icons/fa6";
 import Link from "next/link";
 
 export default function GlobalFooter() {
@@ -18,7 +18,6 @@ export default function GlobalFooter() {
   ];
 
   const communityLinks = [
-    { icon: <FaGithub size={14} />, label: "GitHub", href: "https://github.com/jalpp/chessagineweb" },
     { icon: <FaDiscord size={14} />, label: "Discord", href: "https://discord.gg/bCPwe6XWcH" },
   ];
 
@@ -85,7 +84,7 @@ export default function GlobalFooter() {
           spacing={1.5}
         >
           <Typography sx={{ fontSize: "0.7rem", color: "text.disabled" }}>
-            © {new Date().getFullYear()} ChessAgine. Released under AGPL-3.0.
+            © {new Date().getFullYear()} ChessAgine.
           </Typography>
 
           {/* Legal links */}

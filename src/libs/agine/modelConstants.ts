@@ -1,6 +1,7 @@
 
 
 export const BYO_OPENROUTER_MODELS = [
+  "google/gemma-4-26b-a4b-it:free:user",
   "prime-intellect/intellect-4:free:user",
   "meta/muse-ember-1.1:user",
   "moonshotai/kimi-k3.1-pro:user",
