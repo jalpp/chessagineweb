@@ -11,6 +11,15 @@ describe("buildAnalysisChatContext", () => {
     expect(buildAnalysisChatContext({ mode: "position", fen: "" })).toBe("");
   });
 
+  it("includes neural net move predictions when available", () => {
+    const ctx = buildAnalysisChatContext({
+      mode: "game",
+      fen: START_FEN,
+      netPredictions: ["Maia 3 (1600): e5 40.0%"],
+    });
+    expect(ctx).toContain("Neural net move predictions:\nMaia 3 (1600): e5 40.0%");
+  });
+
   it("includes the FEN and mode for a bare position", () => {
     const ctx = buildAnalysisChatContext({ mode: "position", fen: START_FEN });
     expect(ctx).toContain("Analyzing a position");

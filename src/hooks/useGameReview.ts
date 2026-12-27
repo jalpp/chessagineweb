@@ -49,9 +49,9 @@ function getTerminalState(fen: string): TerminalState {
 // ---------------------------------------------------------------------------
 // Hook
 // ---------------------------------------------------------------------------
-const useGameReview = (stockfishEngine: UciEngine | undefined, searchDepth: number = 15) => {
+const useGameReview = (stockfishEngine: UciEngine | undefined, searchDepth: number = 15, storageKey: string = "agine_current_game_review") => {
   const [gameReview, setGameReview] = useSessionStorage<MoveAnalysis[]>(
-    "agine_current_game_review",
+    storageKey,
     []
   );
   const [gameReviewLoading, setGameReviewLoading] = useState(false);

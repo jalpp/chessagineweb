@@ -58,7 +58,7 @@ import EvalGraph from "@/componets/tabs/EvalGraph";
 import { MoveAnalysis } from "@/libs/agine/helper";
 import { GameReviewTheme, ThemeScore, getThemeLabelColor } from "@/libs/themes/helper";
 import { BarChart, LineChart, RadarChart } from "@mui/x-charts";
-import { applyUciMove, buildMoveChain } from "@/lib/moveUtils";
+import { applyUciMove, buildMoveChain, findMoveBetween } from "@/lib/moveUtils";
 import { collectAllFens, queueAllPositions, QueueAllResult } from "@/libs/chessdb/queueAll";
 import { ChessDbApi } from "@jalpp/stockfishts";
 
@@ -268,19 +268,6 @@ function GameReviewRightPanel({
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function getSAN(prevFen: string, nextFen: string): { san: string; uci: string } | null {
-  try {
-    const chess = new Chess(prevFen);
-    for (const m of chess.moves({ verbose: true })) {
-      const test = new Chess(prevFen);
-      test.move(m);
-      if (test.fen() === nextFen)
-        return { san: m.san, uci: m.from + m.to + (m.promotion ?? "") };
-    }
-    return null;
-  } catch { return null; }
-}
-
 function extractStartingFen(pgn: string): string | undefined {
   return pgn.match(/\[FEN "([^"]+)"\]/)?.[1];
 }
@@ -412,7 +399,7 @@ export default function GamePage() {
   // Board move → tree
   useEffect(() => {
     if (fen === prevFen) return;
-    const result = getSAN(prevFen, fen);
+    const result = findMoveBetween(prevFen, fen);
     if (!result) { setPrevFen(fen); return; }
     const { san, uci } = result;
     const { newTree, newCursorId } = addMove(tree, tree.cursor, san, uci, fen);

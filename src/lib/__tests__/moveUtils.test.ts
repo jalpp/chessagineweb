@@ -3,10 +3,25 @@ import {
   applySanMove,
   sanToUci,
   buildMoveChain,
+  findMoveBetween,
   pvMoveLabel,
 } from "../moveUtils";
 
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+
+describe("findMoveBetween", () => {
+  it.each([
+    [START_FEN, "e2e4", "e4"],
+    ["8/P7/8/8/8/8/8/k6K w - - 0 1", "a7a8q", "a8=Q+"],
+  ])("finds the move linking two positions", (fen, uci, san) => {
+    expect(findMoveBetween(fen, applyUciMove(fen, uci)!)).toEqual({ san, uci });
+  });
+
+  it("returns null when no legal move links the positions", () => {
+    expect(findMoveBetween(START_FEN, START_FEN)).toBeNull();
+    expect(findMoveBetween("bad fen", START_FEN)).toBeNull();
+  });
+});
 
 describe("applyUciMove", () => {
   it("applies a legal pawn push and returns the resulting FEN", () => {

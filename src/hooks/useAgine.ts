@@ -29,7 +29,7 @@ import { useSettings } from "@/context/SettingContext";
 import { useLocalStorage } from "usehooks-ts";
 import { LICHESS_TOKEN_KEY } from "@/lib/lichessOAuth";
 
-export default function useAgine(fen: string, analysisType: 'position' | 'game' | "unsupported" | "puzzle", autoAnalysis: boolean = true, enabledModels?: ModelType[], analysisMode: "full" | "play" = "full", engineEnabled: boolean = true) {
+export default function useAgine(fen: string, analysisType: 'position' | 'game' | "unsupported" | "puzzle", autoAnalysis: boolean = true, enabledModels?: ModelType[], analysisMode: "full" | "play" = "full", engineEnabled: boolean = true, gameReviewKey?: string) {
   const [state, setState] = useState<AgineState>({
     stockfishAnalysisResult: null,
     reverseStockfishAnalysisResult: null,
@@ -72,7 +72,7 @@ export default function useAgine(fen: string, analysisType: 'position' | 'game' 
     generateGameReview,
     rootCurrentMove,
     setRootCurrentMove,
-  } = useGameReview(engine, validGameReviewDepth);
+  } = useGameReview(engine, validGameReviewDepth, gameReviewKey);
 
   const colorside = isValidFEN(fen) ? new Chess(fen).turn() : "w";
   const { scores, loading: themeScoreLoading, error: themeScoreError } = useThemeScore(analysisMode === "full" ? fen : "", colorside);

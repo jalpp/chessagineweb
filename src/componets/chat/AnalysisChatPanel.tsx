@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AssistantRuntimeProvider,
   AuiIf,
   ComposerPrimitive,
   MessagePrimitive,
   ThreadPrimitive,
+  useAui,
   useAuiState,
 } from "@assistant-ui/react";
 import {
@@ -62,6 +63,32 @@ export interface AnalysisChatPanelProps {
   openingEco?: string;
   openingGameCount?: number;
   onInsertAnnotation?: (text: string) => void;
+  netPredictions?: string[];
+  /** Message to send on the user's behalf, once the thread is idle. */
+  pendingPrompt?: string | null;
+  onPromptSent?: () => void;
+}
+
+function PendingPromptSender({
+  prompt,
+  onSent,
+}: {
+  prompt: string;
+  onSent?: () => void;
+}) {
+  const aui = useAui();
+  const isRunning = useAuiState((s) => s.thread.isRunning);
+
+  useEffect(() => {
+    if (isRunning) return;
+    const timer = setTimeout(() => {
+      aui.thread.append(prompt);
+      onSent?.();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [aui, isRunning, prompt, onSent]);
+
+  return null;
 }
 
 function extractMessageText(content: readonly { type: string; text?: string }[]): string {
@@ -201,16 +228,18 @@ function ChatThread({ onInsertAnnotation }: { onInsertAnnotation?: (text: string
 function ChatRuntimeProvider({
   contextInput,
   onInsertAnnotation,
+  pendingPrompt,
+  onPromptSent,
 }: {
   contextInput: AnalysisChatContextInput;
-  onInsertAnnotation?: (text: string) => void;
-}) {
+} & Pick<AnalysisChatPanelProps, "onInsertAnnotation" | "pendingPrompt" | "onPromptSent">) {
   const { buildKnowledgeContext } = useKnowledge();
   const runtime = useAnalysisChatRuntime(contextInput, {
     getKnowledgeContext: buildKnowledgeContext,
   });
   return (
     <AssistantRuntimeProvider runtime={runtime}>
+      {pendingPrompt && <PendingPromptSender prompt={pendingPrompt} onSent={onPromptSent} />}
       <ChatThread onInsertAnnotation={onInsertAnnotation} />
     </AssistantRuntimeProvider>
   );
@@ -233,6 +262,9 @@ function AnalysisChatPanelInner({
   openingEco,
   openingGameCount,
   onInsertAnnotation,
+  netPredictions,
+  pendingPrompt,
+  onPromptSent,
 }: AnalysisChatPanelProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [knowledgeOpen, setKnowledgeOpen] = useState(false);
@@ -248,6 +280,7 @@ function AnalysisChatPanelInner({
       currentPly,
       stockfishLines,
       lc0Lines,
+      netPredictions,
       chessdbMoves,
       openingName,
       openingEco,
@@ -260,7 +293,7 @@ function AnalysisChatPanelInner({
     [
       mode, fen, pgn, gameInfo, moveHistorySan, currentPly,
       stockfishLines, lc0Lines, currentMoveSan, currentMoveQuality, qualityCounts,
-      chessdbMoves, openingName, openingEco, openingGameCount,
+      chessdbMoves, openingName, openingEco, openingGameCount, netPredictions,
     ],
   );
 
@@ -289,6 +322,8 @@ function AnalysisChatPanelInner({
       <ChatRuntimeProvider
         contextInput={contextInput}
         onInsertAnnotation={onInsertAnnotation}
+        pendingPrompt={pendingPrompt}
+        onPromptSent={onPromptSent}
       />
 
       <Dialog open={settingsOpen} onClose={() => setSettingsOpen(false)} maxWidth="sm" fullWidth>

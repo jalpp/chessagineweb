@@ -47,6 +47,7 @@ import { GameReviewTheme, ThemeScore } from "@/libs/themes/helper";
 import { PositionRadarAnalysis } from "../tabs/PositionRadarAnalysis";
 import { PositionFenThemeAnalysis } from "../tabs/PositionalFenThemeAnalysis";
 import { UseMaiaEngineResult } from "@/libs/nets/types";
+import { formatNetPredictions } from "@/libs/nets/formatPredictions";
 import { NetResults } from "../nets/NetResults";
 import { ObjectiveHumanEval } from "../humanevalbar/ObjectiveHumanEval";
 import { useSettings } from "@/context/SettingContext";
@@ -94,11 +95,13 @@ interface BaseAnalysisViewProps {
   /** Appends a chat message's text onto the currently selected move's PGN comment. Game page only. */
   onInsertAnnotation?: (text: string) => void;
   /** SAN move sequence from the start of the game/tree to the current
-   *  position — position page only (game page derives this from `moves`
-   *  + `currentMoveIndex` instead). Threaded into the chat panel so the
+   *  position. In game mode it overrides the history derived from `moves`
+   *  + `currentMoveIndex`, which is only right on the main line. Threaded into the chat panel so the
    *  model knows exactly which moves led here instead of guessing. */
   positionMoveHistorySan?: string[];
-
+  /** Question to send to the chat panel on the user's behalf. */
+  pendingPrompt?: string | null;
+  onPromptSent?: () => void;
 }
 
 interface GameReviewProps {
@@ -201,7 +204,7 @@ function AgineAnalysisView({
   activeAnalysisTab, fen, setActiveAnalysisTab,
   autoAnalysis = true,
   onPlayMove, onAppendMoves, onQueueAllPositions, queueAllRunning, queueAllProgress, queueAllResult,
-  onInsertAnnotation, positionMoveHistorySan,
+  onInsertAnnotation, positionMoveHistorySan, evaluationsFen, pendingPrompt, onPromptSent,
 
 }: AgineAnalysisViewProps) {
 
@@ -299,6 +302,9 @@ function AgineAnalysisView({
   const lc0LinesForChat = lc0AnalysisResult?.lines
     ?.slice(0, 3)
     .map((line, i) => `Line ${i + 1}: ${formatLc0Evaluation(line)} - ${formatLc0Pv(line.pv, line.fen)}`);
+
+  const netPredictionsForChat =
+    evaluationsFen === fen ? formatNetPredictions(sanEvaluations, fen) : undefined;
 
   return (
     <Box sx={{ py: 0.5 }}>
@@ -513,13 +519,16 @@ function AgineAnalysisView({
             fen={fen}
             pgn={isGameReviewMode ? pgnText : undefined}
             gameInfo={isGameReviewMode ? gameInfo : undefined}
-            moveHistorySan={isGameReviewMode ? moves?.slice(0, currentMoveIndex) : positionMoveHistorySan}
+            moveHistorySan={positionMoveHistorySan ?? (isGameReviewMode ? moves?.slice(0, currentMoveIndex) : undefined)}
             currentPly={isGameReviewMode ? currentMoveIndex : undefined}
             currentMoveSan={gameReviewCurrent?.sanNotation}
             currentMoveQuality={gameReviewCurrent?.quality}
             qualityCounts={gameReviewQualityCounts}
             stockfishLines={stockfishLinesForChat}
             lc0Lines={lc0LinesForChat}
+            netPredictions={netPredictionsForChat}
+            pendingPrompt={pendingPrompt}
+            onPromptSent={onPromptSent}
             chessdbMoves={chessdbMovesForChat}
             openingName={openingName}
             openingEco={openingEcoForChat}

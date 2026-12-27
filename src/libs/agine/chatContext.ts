@@ -34,6 +34,8 @@ export interface AnalysisChatContextInput {
   stockfishLines?: string[];
   /** Pre-formatted lc0 lines, same shape as stockfishLines. */
   lc0Lines?: string[];
+  /** Pre-formatted neural net move predictions, e.g. "Maia 3 (1600): Nf3 42.0%". */
+  netPredictions?: string[];
   /** Game review info for the currently viewed move / whole game. */
   gameReview?: AnalysisChatGameReviewSummary;
   /** ChessDB's top candidate moves for the current position, if any. */
@@ -154,6 +156,10 @@ export function buildAnalysisChatContext(
 
   if (input.lc0Lines && input.lc0Lines.length > 0) {
     lines.push("", "lc0 lines:", ...input.lc0Lines);
+  }
+
+  if (input.netPredictions && input.netPredictions.length > 0) {
+    lines.push("", "Neural net move predictions:", ...input.netPredictions);
   }
 
   const block = lines.join("\n");

@@ -132,6 +132,35 @@ it("sends the board context (FEN + engine lines) alongside a typed message, and 
   });
 });
 
+it("sends a pending prompt once with the board context and reports it as sent", async () => {
+  const fetchMock = mockChatFetch(() => buildTextResponse("It grabs the center."));
+  const onPromptSent = jest.fn();
+
+  function Host() {
+    const [prompt, setPrompt] = React.useState<string | null>("Quickly explain 1. e4");
+    return (
+      <AnalysisChatPanel
+        mode="game"
+        fen={START_FEN}
+        netPredictions={["Maia 3 (1600): e5 40.0%"]}
+        pendingPrompt={prompt}
+        onPromptSent={() => {
+          onPromptSent();
+          setPrompt(null);
+        }}
+      />
+    );
+  }
+  render(<Host />);
+
+  expect(await screen.findByText(/it grabs the center/i)).toBeInTheDocument();
+  expect(onPromptSent).toHaveBeenCalledTimes(1);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+  expect(JSON.stringify(body.messages)).toContain("Quickly explain 1. e4");
+  expect(body.boardContext).toContain("Maia 3 (1600): e5 40.0%");
+});
+
 it("includes game-mode context (PGN, move history) only when in game mode", async () => {
   const user = userEvent.setup();
   const fetchMock = mockChatFetch(() => buildTextResponse("Nf3 develops and prepares to castle."));

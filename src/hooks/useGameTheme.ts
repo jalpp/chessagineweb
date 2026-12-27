@@ -11,8 +11,8 @@ interface UseGameThemeReturn {
   reset: () => void;
 }
 
-export function useGameTheme(): UseGameThemeReturn {
-  const [gameReviewTheme, setGameReviewTheme] = useSessionStorage<GameReviewTheme | null>("agine_themes_game_review",null);
+export function useGameTheme(storageKey: string = "agine_themes_game_review"): UseGameThemeReturn {
+  const [gameReviewTheme, setGameReviewTheme] = useSessionStorage<GameReviewTheme | null>(storageKey, null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

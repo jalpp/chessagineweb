@@ -26,6 +26,7 @@ import {
   FaGear,
   FaBook,
   FaDiscord,
+  FaTowerBroadcast,
 } from "react-icons/fa6";
 import { AttachMoney, ChatBubble, GitHub, QueryStats, SmartToy } from "@mui/icons-material";
 import { useNavigation } from "@/context/NavigationContext";
@@ -47,6 +48,7 @@ export const SIDEBAR_WIDTH = 64;
 const navLinks = [
   { label: "Analyze Position", href: "/position",                              icon: <FaChessBoard size={18} />,   isExternal: false },
   { label: "Analyze Game",     href: "/game",                                  icon: <FaChessPawn  size={18} />,   isExternal: false },
+  { label: "Broadcasts",       href: "/broadcast",                             icon: <FaTowerBroadcast size={18} />, isExternal: false },
   { label: "Agine Analyzer",   href: "/agine-analyzer",                          icon: <QueryStats sx={{ fontSize: 18 }} />, isExternal: false },
   { label: "Play Bot",         href: "/play",                                  icon: <SmartToy sx={{ fontSize: 18 }} />, isExternal: false },
   { label: "Play on Lichess",  href: "/lichess-play",                          icon: <LichessNavIcon />,           isExternal: false },

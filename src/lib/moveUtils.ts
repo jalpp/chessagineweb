@@ -50,6 +50,23 @@ export function sanToUci(fen: string, san: string): string | null {
   }
 }
 
+/** Find the legal move that turns `prevFen` into `nextFen`, or null. */
+export function findMoveBetween(
+  prevFen: string,
+  nextFen: string,
+): { san: string; uci: string } | null {
+  try {
+    const move = new Chess(prevFen)
+      .moves({ verbose: true })
+      .find((m) => m.after === nextFen);
+    return move
+      ? { san: move.san, uci: move.from + move.to + (move.promotion ?? "") }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export interface MoveChainStep {
   /** SAN of this move. */
   san: string;
